@@ -1,0 +1,266 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidOptionalString(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isValidOptionalBool(data, field) {
+      return !(field in data) || data[field] == null || data[field] is bool;
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40 &&
+             data.bio is string && data.bio.size() <= 300 &&
+             data.link is string && data.link.size() <= 200 &&
+             data.userPointsBalance is int && data.userPointsBalance >= 0 && data.userPointsBalance <= 10000000000 &&
+             data.followers is int && data.followers >= 0 &&
+             data.totalLikes is int && data.totalLikes >= 0 &&
+             (data.liveHours is int || data.liveHours is float) && data.liveHours >= 0 &&
+             data.giftIdr is int && data.giftIdr >= 0 &&
+             data.productCommissionIdr is int && data.productCommissionIdr >= 0 &&
+             data.soldProductsCount is int && data.soldProductsCount >= 0 &&
+             isValidOptionalString(data, 'email', 160) &&
+             isValidOptionalString(data, 'phone', 40) &&
+             isValidOptionalBool(data, 'darkTheme') &&
+             isValidOptionalBool(data, 'autoPlay') &&
+             isValidOptionalBool(data, 'allowComments') &&
+             isValidOptionalBool(data, 'notifOrders') &&
+             isValidOptionalBool(data, 'privateAccount') &&
+             isValidOptionalString(data, 'language', 40) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidCartItem(data) {
+      return data.productId is string && isValidId(data.productId) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 160 &&
+             data.priceIdr is int && data.priceIdr >= 0 && data.priceIdr <= 1000000000 &&
+             data.originalPriceIdr is int && data.originalPriceIdr >= 0 && data.originalPriceIdr <= 1000000000 &&
+             data.discountPercent is int && data.discountPercent >= 0 && data.discountPercent <= 99 &&
+             data.emoji is string && data.emoji.size() <= 16 &&
+             data.sellerHandle is string && data.sellerHandle.size() <= 60 &&
+             data.quantity is int && data.quantity >= 1 && data.quantity <= 999 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOrder(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.totalIdr is int && data.totalIdr >= 0 && data.totalIdr <= 10000000000 &&
+             data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 9999 &&
+             data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 60 &&
+             data.status is string && data.status == 'completed' &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidUserVideo(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.author is string && data.author.size() >= 1 && data.author.size() <= 80 &&
+             data.handle is string && data.handle.size() >= 1 && data.handle.size() <= 40 &&
+             data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 500 &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 60 &&
+             data.audio is string && data.audio.size() <= 120 &&
+             data.visualEmoji is string && data.visualEmoji.size() <= 16 &&
+             data.visualTag is string && data.visualTag.size() <= 60 &&
+             data.likes is int && data.likes >= 0 &&
+             data.liked is bool &&
+             data.bookmarked is bool &&
+             data.liveFlag is bool &&
+             data.productName is string && data.productName.size() <= 160 &&
+             data.productPriceIdr is int && data.productPriceIdr >= 0 && data.productPriceIdr <= 1000000000 &&
+             data.productDiscountPercent is int && data.productDiscountPercent >= 0 && data.productDiscountPercent <= 99 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNotification(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.subtitle is string && data.subtitle.size() <= 300 &&
+             data.emoji is string && data.emoji.size() <= 16 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidSavedComment(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.videoId is string && isValidId(data.videoId) &&
+             data.authorHandle is string && data.authorHandle.size() >= 1 && data.authorHandle.size() <= 40 &&
+             data.text is string && data.text.size() >= 1 && data.text.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // 1. User Profile (Owner-only PII protection)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) && isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'name', 'handle', 'bio', 'link',
+                         'userPointsBalance', 'followers', 'totalLikes',
+                         'liveHours', 'giftIdr', 'productCommissionIdr',
+                         'soldProductsCount', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'name', 'handle', 'bio', 'link', 'email', 'phone',
+                         'userPointsBalance', 'followers', 'totalLikes',
+                         'liveHours', 'giftIdr', 'productCommissionIdr', 'soldProductsCount',
+                         'darkTheme', 'autoPlay', 'allowComments', 'notifOrders',
+                         'privateAccount', 'language', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isValidId(userId) && isOwner(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'handle', 'bio', 'link', 'email', 'phone',
+                         'userPointsBalance', 'followers', 'totalLikes',
+                         'liveHours', 'giftIdr', 'productCommissionIdr', 'soldProductsCount',
+                         'darkTheme', 'autoPlay', 'allowComments', 'notifOrders',
+                         'privateAccount', 'language', 'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // 2. Shopping Cart Subcollection
+      match /cart/{productId} {
+        allow get: if isValidId(userId) && isValidId(productId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(productId) && isOwner(userId) &&
+                         incoming().productId == productId &&
+                         incoming().keys().hasAll([
+                           'productId', 'name', 'priceIdr', 'originalPriceIdr',
+                           'discountPercent', 'emoji', 'sellerHandle', 'quantity',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'productId', 'name', 'priceIdr', 'originalPriceIdr',
+                           'discountPercent', 'emoji', 'sellerHandle', 'quantity',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCartItem(incoming());
+
+        allow update: if isValidId(userId) && isValidId(productId) && isOwner(userId) &&
+                         isValidCartItem(incoming()) &&
+                         incoming().productId == existing().productId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'quantity', 'name', 'priceIdr', 'originalPriceIdr', 'discountPercent', 'updatedAt'
+                         ]);
+
+        allow delete: if isValidId(userId) && isValidId(productId) && isOwner(userId);
+      }
+
+      // 3. Orders Subcollection (Terminal immutable records)
+      match /orders/{orderId} {
+        allow get: if isValidId(userId) && isValidId(orderId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(orderId) && isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'totalIdr', 'itemCount', 'paymentMethod', 'status', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'totalIdr', 'itemCount', 'paymentMethod', 'status', 'createdAt'
+                         ]) &&
+                         isValidOrder(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if false;
+      }
+
+      // 4. User Videos & Product Offers Subcollection
+      match /videos/{videoId} {
+        allow get: if isValidId(userId) && isValidId(videoId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(videoId) && isOwner(userId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'author', 'handle', 'caption', 'category', 'audio',
+                           'visualEmoji', 'visualTag', 'likes', 'liked', 'bookmarked',
+                           'liveFlag', 'productName', 'productPriceIdr', 'productDiscountPercent',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'author', 'handle', 'caption', 'category', 'audio',
+                           'visualEmoji', 'visualTag', 'likes', 'liked', 'bookmarked',
+                           'liveFlag', 'productName', 'productPriceIdr', 'productDiscountPercent',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidUserVideo(incoming(), userId);
+
+        allow update: if isValidId(userId) && isValidId(videoId) && isOwner(userId) &&
+                         isValidUserVideo(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'likes', 'liked', 'bookmarked', 'caption', 'updatedAt'
+                         ]);
+
+        allow delete: if isValidId(userId) && isValidId(videoId) && isOwner(userId);
+      }
+
+      // 5. Notifications Subcollection
+      match /notifications/{notifId} {
+        allow get: if isValidId(userId) && isValidId(notifId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(notifId) && isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'title', 'subtitle', 'emoji', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'subtitle', 'emoji', 'createdAt']) &&
+                         isValidNotification(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(notifId) && isOwner(userId);
+      }
+
+      // 6. Saved Comments Subcollection
+      match /comments/{commentId} {
+        allow get: if isValidId(userId) && isValidId(commentId) && isOwner(userId);
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) && isValidId(commentId) && isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'videoId', 'authorHandle', 'text', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'videoId', 'authorHandle', 'text', 'createdAt']) &&
+                         isValidSavedComment(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(commentId) && isOwner(userId);
+      }
+    }
+  }
+}

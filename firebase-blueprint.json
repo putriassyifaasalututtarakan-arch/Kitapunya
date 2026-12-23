@@ -1,0 +1,187 @@
+{
+  "entities": {
+    "UserProfileDoc": {
+      "title": "UserProfileDoc",
+      "description": "Authenticated KlipKita user profile, earnings summary, points balance, and UI preferences.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID owning this profile." },
+        "name": { "type": "string", "description": "Display name." },
+        "handle": { "type": "string", "description": "Public handle starting with @." },
+        "bio": { "type": "string", "description": "Profile bio." },
+        "link": { "type": "string", "description": "Profile shop or social link." },
+        "email": { "type": "string", "description": "Optional owner email (private)." },
+        "phone": { "type": "string", "description": "Optional owner phone (private)." },
+        "userPointsBalance": { "type": "integer", "description": "Gift points balance." },
+        "followers": { "type": "integer", "description": "Follower count." },
+        "totalLikes": { "type": "integer", "description": "Total likes received." },
+        "liveHours": { "type": "number", "description": "Total LIVE streaming hours." },
+        "giftIdr": { "type": "integer", "description": "Gift earnings in IDR." },
+        "productCommissionIdr": { "type": "integer", "description": "Product sales commission in IDR." },
+        "soldProductsCount": { "type": "integer", "description": "Total products sold." },
+        "darkTheme": { "type": "boolean", "description": "Preferred dark aurora theme flag." },
+        "autoPlay": { "type": "boolean", "description": "Auto-play feed preference." },
+        "allowComments": { "type": "boolean", "description": "Allow comments toggle." },
+        "notifOrders": { "type": "boolean", "description": "Order notifications toggle." },
+        "privateAccount": { "type": "boolean", "description": "Private account toggle." },
+        "language": { "type": "string", "description": "Interface language." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": [
+        "userId",
+        "name",
+        "handle",
+        "bio",
+        "link",
+        "userPointsBalance",
+        "followers",
+        "totalLikes",
+        "liveHours",
+        "giftIdr",
+        "productCommissionIdr",
+        "soldProductsCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CartItemDoc": {
+      "title": "CartItemDoc",
+      "description": "Shopping cart item scoped to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "description": "Product identifier." },
+        "name": { "type": "string", "description": "Product name." },
+        "priceIdr": { "type": "integer", "description": "Discounted unit price in IDR." },
+        "originalPriceIdr": { "type": "integer", "description": "Original price in IDR." },
+        "discountPercent": { "type": "integer", "description": "Discount percentage 0-99." },
+        "emoji": { "type": "string", "description": "Product icon emoji." },
+        "sellerHandle": { "type": "string", "description": "Seller handle." },
+        "quantity": { "type": "integer", "description": "Quantity in cart." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on add." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "productId",
+        "name",
+        "priceIdr",
+        "originalPriceIdr",
+        "discountPercent",
+        "emoji",
+        "sellerHandle",
+        "quantity",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderDoc": {
+      "title": "OrderDoc",
+      "description": "Completed checkout order record scoped to the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "totalIdr": { "type": "integer", "description": "Total order amount in IDR." },
+        "itemCount": { "type": "integer", "description": "Total quantity of items ordered." },
+        "paymentMethod": { "type": "string", "description": "Selected payment method." },
+        "status": { "type": "string", "enum": ["completed"], "description": "Terminal order status." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of order." }
+      },
+      "required": ["userId", "totalIdr", "itemCount", "paymentMethod", "status", "createdAt"]
+    },
+    "UserVideoDoc": {
+      "title": "UserVideoDoc",
+      "description": "User-authored KlipKita short video post with optional linked product offer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Creator Firebase Auth UID." },
+        "author": { "type": "string", "description": "Creator display name." },
+        "handle": { "type": "string", "description": "Creator handle." },
+        "caption": { "type": "string", "description": "Video caption and hashtags." },
+        "category": { "type": "string", "description": "Video category." },
+        "audio": { "type": "string", "description": "Audio track title." },
+        "visualEmoji": { "type": "string", "description": "Showcase emoji artwork." },
+        "visualTag": { "type": "string", "description": "Showcase badge text." },
+        "likes": { "type": "integer", "description": "Like counter." },
+        "liked": { "type": "boolean", "description": "Whether creator liked this video." },
+        "bookmarked": { "type": "boolean", "description": "Whether creator saved this video." },
+        "liveFlag": { "type": "boolean", "description": "Whether post is marked LIVE." },
+        "productName": { "type": "string", "description": "Optional linked product name." },
+        "productPriceIdr": { "type": "integer", "description": "Optional linked product price in IDR." },
+        "productDiscountPercent": { "type": "integer", "description": "Optional linked product discount percentage." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update." }
+      },
+      "required": [
+        "userId",
+        "author",
+        "handle",
+        "caption",
+        "category",
+        "audio",
+        "visualEmoji",
+        "visualTag",
+        "likes",
+        "liked",
+        "bookmarked",
+        "liveFlag",
+        "productName",
+        "productPriceIdr",
+        "productDiscountPercent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NotificationDoc": {
+      "title": "NotificationDoc",
+      "description": "Order, gift, and interaction notifications for the authenticated user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "title": { "type": "string", "description": "Notification title." },
+        "subtitle": { "type": "string", "description": "Notification details." },
+        "emoji": { "type": "string", "description": "Notification icon emoji." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "title", "subtitle", "emoji", "createdAt"]
+    },
+    "SavedCommentDoc": {
+      "title": "SavedCommentDoc",
+      "description": "User comment posted on a KlipKita video.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Author Firebase Auth UID." },
+        "videoId": { "type": "string", "description": "Target video identifier." },
+        "authorHandle": { "type": "string", "description": "Author handle." },
+        "text": { "type": "string", "description": "Comment body." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "videoId", "authorHandle", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfileDoc" },
+      "description": "Private owner-only user profile, earnings, points balance, and settings."
+    },
+    "/users/{userId}/cart/{productId}": {
+      "schema": { "$ref": "#/entities/CartItemDoc" },
+      "description": "Owner-only shopping cart items."
+    },
+    "/users/{userId}/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/OrderDoc" },
+      "description": "Owner-only immutable checkout order records."
+    },
+    "/users/{userId}/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/UserVideoDoc" },
+      "description": "Owner-only uploaded videos and product offers."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationDoc" },
+      "description": "Owner-only notification log."
+    },
+    "/users/{userId}/comments/{commentId}": {
+      "schema": { "$ref": "#/entities/SavedCommentDoc" },
+      "description": "Owner-only comment history."
+    }
+  }
+}

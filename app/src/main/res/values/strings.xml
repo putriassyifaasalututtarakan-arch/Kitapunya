@@ -1,0 +1,30 @@
+<resources>
+    <string name="app_name">KlipKita</string>
+    <string name="search_placeholder">Cari kreator, produk, atau video...</string>
+    <string name="nav_for_you">Untuk Anda</string>
+    <string name="nav_following">Mengikuti</string>
+    <string name="nav_explore">Jelajahi</string>
+    <string name="nav_live">LIVE</string>
+    <string name="nav_upload">Unggah</string>
+    <string name="nav_profile">Profil</string>
+    <string name="nav_shop">Toko</string>
+    <string name="action_buy_now">Beli</string>
+    <string name="action_add_cart">+ Keranjang</string>
+    <string name="action_send_gift">Kirim Gift</string>
+    <string name="action_top_up">Top Up</string>
+    <string name="action_withdraw">Tarik Rp</string>
+    <string name="cd_app_logo">Logo Phiniks Biru KlipKita</string>
+    <string name="cd_search">Cari</string>
+    <string name="cd_clear_search">Hapus pencarian</string>
+    <string name="cd_cart">Keranjang belanja</string>
+    <string name="cd_notifications">Notifikasi</string>
+    <string name="cd_mute">Bisukan atau nyalakan suara</string>
+    <string name="cd_like">Suka video</string>
+    <string name="cd_comment">Buka komentar</string>
+    <string name="cd_bookmark">Simpan video</string>
+    <string name="cd_share">Bagikan video</string>
+    <string name="cd_close">Tutup</string>
+    <string name="cd_toggle_theme">Ganti tema gelap atau terang</string>
+    <string name="cd_product_bag">Lihat produk di video</string>
+    <string name="cd_back">Kembali</string>
+</resources>

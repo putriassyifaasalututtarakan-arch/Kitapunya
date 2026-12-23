@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KlipKita - Temukan Video Seru Setiap Hari</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              pink: '#FE2C55',
+              cyan: '#25F4EE',
+              dark: '#121214',
+              surface: '#1C1C1F',
+              elevated: '#26262B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --sidebar-width: 240px;
+      --header-height: 60px;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      background-image:
+        radial-gradient(at 0% 0%, rgba(0, 119, 255, 0.14) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(124, 58, 237, 0.14) 0px, transparent 45%),
+        radial-gradient(at 80% 100%, rgba(0, 210, 255, 0.12) 0px, transparent 50%);
+    }
+    html.dark body {
+      background-color: #07090E;
+      background-image:
+        radial-gradient(at 10% 10%, rgba(0, 119, 255, 0.18) 0px, transparent 45%),
+        radial-gradient(at 90% 15%, rgba(139, 92, 246, 0.16) 0px, transparent 45%),
+        radial-gradient(at 50% 100%, rgba(0, 210, 255, 0.1) 0px, transparent 55%);
+    }
+
+    /* Spesifikasi Ikon Kartun Sidebar (Flaticon / Icons8 / Iconscout Style) */
+    .icon-3d-wrapper {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.9;
+      transform: scale(1) rotate(0deg);
+      transition:
+        opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        filter 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+        transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .nav-item:hover .icon-3d-wrapper,
+    .nav-item.active .icon-3d-wrapper {
+      opacity: 1;
+      filter: drop-shadow(0 4px 10px rgba(0, 119, 255, 0.28));
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    .nav-item:nth-child(even):hover .icon-3d-wrapper,
+    .nav-item:nth-child(even).active .icon-3d-wrapper {
+      transform: scale(1.08) rotate(3deg);
+    }
+
+    @keyframes iconFloat {
+      0%, 100% { transform: translateY(0px) scale(1.08); }
+      50% { transform: translateY(-2.5px) scale(1.12); }
+    }
+    .nav-item.active .icon-3d-wrapper {
+      animation: iconFloat 2.2s ease-in-out infinite;
+    }
+
+    /* Outline adaptif untuk Ikon Kartun */
+    .cartoon-stroke {
+      stroke: #1E293B;
+      stroke-width: 2;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    html.dark .cartoon-stroke {
+      stroke: #0F172A;
+    }
+
+    /* Efek Glow Logo Phiniks Biru */
+    .phoenix-logo-wrap {
+      transition: filter 250ms ease, transform 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .phoenix-logo-wrap:hover {
+      filter: drop-shadow(0 0 12px rgba(0, 210, 255, 0.85)) drop-shadow(0 0 22px rgba(0, 119, 255, 0.5));
+      transform: scale(1.08);
+    }
+
+    .nav-item {
+      transition: background-color 180ms ease, color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
+    }
+    .nav-item.active {
+      background: linear-gradient(135deg, rgba(0, 119, 255, 0.18) 0%, rgba(0, 210, 255, 0.1) 100%);
+      color: #0077FF;
+      box-shadow: 0 4px 16px -4px rgba(0, 119, 255, 0.35), inset 0 0 0 1px rgba(0, 210, 255, 0.35);
+    }
+    html.dark .nav-item.active {
+      background: linear-gradient(135deg, rgba(0, 119, 255, 0.28) 0%, rgba(124, 58, 237, 0.22) 100%);
+      color: #38BDF8;
+      box-shadow: 0 4px 18px -4px rgba(0, 210, 255, 0.35), inset 0 0 0 1px rgba(56, 189, 248, 0.3);
+    }
+    html:not(.dark) .nav-item.active {
+      background: linear-gradient(135deg, rgba(0, 119, 255, 0.14) 0%, rgba(0, 210, 255, 0.08) 100%);
+    }
+
+    /* Glass Card Utility */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    html.dark .glass-panel {
+      background: rgba(15, 23, 42, 0.58);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    /* Scroll Snap Feed */
+    .video-feed-container {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      height: calc(100vh - 76px);
+      scrollbar-width: none;
+    }
+    .video-feed-container::-webkit-scrollbar {
+      display: none;
+    }
+    .video-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      height: calc(100vh - 76px);
+    }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(254, 44, 85, 0.16) 0%, rgba(254, 44, 85, 0.04) 100%);
+      color: #FE2C55;
+      box-shadow: inset 3px 0 0 #FE2C55;
+    }
+    html:not(.dark) .nav-item.active {
+      background: linear-gradient(90deg, rgba(254, 44, 85, 0.12) 0%, rgba(254, 44, 85, 0.02) 100%);
+    }
+
+    /* Scroll Snap Feed */
+    .video-feed-container {
+      scroll-snap-type: y mandatory;
+      overflow-y: scroll;
+      height: calc(100vh - var(--header-height));
+      scrollbar-width: none;
+    }
+    .video-feed-container::-webkit-scrollbar {
+      display: none;
+    }
+    .video-slide {
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
+      height: calc(100vh - var(--header-height));
+    }
+
+    /* Custom Thin Scrollbar */
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(140, 140, 150, 0.3);
+      border-radius: 999px;
+    }
+
+    /* Vinyl Spin */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spin {
+      animation: spinSlow 4s linear infinite;
+    }
+    .vinyl-paused {
+      animation-play-state: paused;
+    }
+
+    /* Marquee Audio Text */
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 10s linear infinite;
+    }
+
+    /* Heart Pop & Floating Particle */
+    @keyframes heartPop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.38); }
+      65% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .animate-heart-pop {
+      animation: heartPop 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    @keyframes floatBurst {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.3); }
+    }
+    .heart-burst-particle {
+      position: absolute;
+      pointer-events: none;
+      animation: floatBurst 650ms ease-out forwards;
+    }
+
+    /* Double Tap Big Heart */
+    @keyframes bigHeartFade {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5) rotate(-10deg); }
+      25% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.2) rotate(0deg); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5) translateY(-30px); }
+    }
+    .big-heart-overlay {
+      animation: bigHeartFade 750ms ease-out forwards;
+    }
+
+    /* Animated Canvas Gradients */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .animated-bg {
+      background-size: 200% 200%;
+      animation: gradientShift 10s ease infinite;
+    }
+    .live-dot {
+      animation: pulseLive 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    /* Audio Bars Visualizer */
+    @keyframes eqBar {
+      0%, 100% { height: 22%; }
+      50% { height: 95%; }
+    }
+    .eq-bar {
+      animation: eqBar var(--dur, 0.8s) ease-in-out infinite;
+    }
+    .paused-anim * {
+      animation-play-state: paused !important;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-[#0D0D0F] dark:text-white transition-colors duration-200">
+
+  <!-- Global SVG Definitions untuk Efek 3D Claymorphism/Glassmorphism -->
+  <svg width="0" height="0" class="hidden" aria-hidden="true">
+    <defs>
+      <!-- Gradasi 3D Home (Coral/Pink) -->
+      <linearGradient id="g-home-roof" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FF7B9C" />
+        <stop offset="100%" stop-color="#FE2C55" />
+      </linearGradient>
+      <linearGradient id="g-home-body" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#FFD4DF" />
+        <stop offset="100%" stop-color="#FF9EB5" />
+      </linearGradient>
+      <!-- Gradasi 3D Following (Cyan/Blue) -->
+      <linearGradient id="g-follow-a" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#5CF7F2" />
+        <stop offset="100%" stop-color="#0EA5E9" />
+      </linearGradient>
+      <linearGradient id="g-follow-b" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#A78BFA" />
+        <stop offset="100%" stop-color="#6366F1" />
+      </linearGradient>
+      <!-- Gradasi 3D Explore (Emerald/Teal) -->
+      <linearGradient id="g-explore" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#6EE7B7" />
+        <stop offset="100%" stop-color="#059669" />
+      </linearGradient>
+      <!-- Gradasi 3D LIVE (Red/Amber) -->
+      <linearGradient id="g-live" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FB7185" />
+        <stop offset="100%" stop-color="#E11D48" />
+      </linearGradient>
+      <!-- Gradasi 3D Upload (Sky/Indigo) -->
+      <linearGradient id="g-upload" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7DD3FC" />
+        <stop offset="100%" stop-color="#2563EB" />
+      </linearGradient>
+      <!-- Gradasi 3D Profile (Amber/Orange) -->
+      <linearGradient id="g-profile" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#FDE047" />
+        <stop offset="100%" stop-color="#F97316" />
+      </linearGradient>
+      <!-- Gradasi 3D Theme/Settings (Violet/Slate) -->
+      <linearGradient id="g-theme" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#C4B5FD" />
+        <stop offset="100%" stop-color="#4F46E5" />
+      </linearGradient>
+      <!-- Gradasi Logo Phiniks Biru Elektrik -->
+      <linearGradient id="g-phoenix-blue" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#1E3A8A" />
+        <stop offset="48%" stop-color="#0077FF" />
+        <stop offset="100%" stop-color="#00D2FF" />
+      </linearGradient>
+      <linearGradient id="g-phoenix-wing" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#38BDF8" />
+        <stop offset="55%" stop-color="#0077FF" />
+        <stop offset="100%" stop-color="#1E3A8A" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- TOP HEADER (Floating Glass Bar) -->
+  <header class="fixed top-2 left-2 right-2 h-[56px] z-40 glass-panel rounded-2xl shadow-lg shadow-slate-900/5 dark:shadow-black/30 px-3 sm:px-5 flex items-center justify-between gap-3">
+      <a href="#" onclick="switchView('foryou'); return false;" class="flex items-center gap-2.5 select-none group">
+        <div class="phoenix-logo-wrap w-9 h-9 rounded-xl bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#0077FF] p-[2px] shadow-md shadow-blue-500/25 flex-shrink-0">
+          <div class="w-full h-full bg-[#0B1120] rounded-[10px] flex items-center justify-center">
+            <!-- Custom SVG Phiniks Biru (Blue Phoenix) -->
+            <svg class="w-6 h-6" viewBox="0 0 36 36" fill="none">
+              <path d="M18 3C16.5 6 14 7.5 14 10.5c0 1.4.8 2.5 1.8 3.2-2.8-1-5.8-3.8-8.8-3.2 1.8 2.2 2.4 4.4 2.1 6.2-2.2-.8-4-.5-5.6.4 2.3 1.4 3.8 3.5 4.2 5.6 1.8-.3 3.5.3 4.8 1.5-1.1 2-1.8 4.4-1.5 7.3 2.5-1.8 4.8-4.5 6-7.6 1.2 3.1 3.5 5.8 6 7.6.3-2.9-.4-5.3-1.5-7.3 1.3-1.2 3-1.8 4.8-1.5.4-2.1 1.9-4.2 4.2-5.6-1.6-.9-3.4-1.2-5.6-.4-.3-1.8.3-4 2.1-6.2-3-.6-6 2.2-8.8 3.2 1-.7 1.8-1.8 1.8-3.2C22 7.5 19.5 6 18 3z" fill="url(#g-phoenix-blue)" stroke="#E0F2FE" stroke-width="0.9" stroke-linejoin="round"/>
+              <path d="M18 8c1.1 1.8 1.6 3.5 1.2 5.1-.4 1.6-1.2 2.5-1.2 2.5s-.8-.9-1.2-2.5C16.4 11.5 16.9 9.8 18 8z" fill="#E0F2FE"/>
+              <path d="M11 15.5c2.2 1.6 4.4 2.5 7 2.5s4.8-.9 7-2.5" stroke="#7DD3FC" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </div>
+        </div>
+        <span class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-[#0077FF] via-[#00D2FF] to-gray-800 dark:from-[#00D2FF] dark:via-[#60A5FA] dark:to-white bg-clip-text text-transparent">KlipKita</span>
+      </a>
+    </div>
+
+    <!-- Center: Search Bar -->
+    <div class="flex-1 max-w-md mx-2">
+      <div class="relative flex items-center">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Cari kreator, hashtag, atau video..."
+          class="w-full h-10 pl-4 pr-11 rounded-full bg-gray-100 dark:bg-[#222226] border border-transparent focus:border-[#0077FF]/60 focus:bg-white dark:focus:bg-[#1C1C1F] text-sm outline-none transition"
+        />
+        <button id="searchClearBtn" class="hidden absolute right-9 text-gray-400 hover:text-gray-600 dark:hover:text-white p-1" title="Hapus pencarian">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+        <button class="absolute right-2.5 pointer-events-none">
+          <!-- Ikon Kartun Pencarian (Flaticon/Icons8 Style) -->
+          <svg class="w-5 h-5" viewBox="0 0 28 28" fill="none">
+            <circle cx="12.5" cy="12.5" r="7.5" fill="#7DD3FC" class="cartoon-stroke"/>
+            <path d="M9.5 10.5c1-1.5 2.8-2.2 4.5-1.8" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M18 18l5.5 5.5" stroke="#FE2C55" stroke-width="4" stroke-linecap="round"/>
+            <path d="M18 18l5.5 5.5" class="cartoon-stroke" fill="none"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right: Upload, Inbox, Avatar -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button onclick="openUploadModal()" class="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-gray-300 dark:border-white/15 bg-white dark:bg-[#1E1E22] hover:bg-gray-100 dark:hover:bg-[#28282E] text-sm font-semibold transition">
+        <svg class="w-4 h-4 text-[#FE2C55]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span>Unggah</span>
+      </button>
+
+      <button onclick="toggleInboxToast()" title="Kotak Masuk & Notifikasi" class="relative w-9 h-9 rounded-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-white/10 transition">
+        <!-- Ikon Kartun Notifikasi (Lonceng Chubby) -->
+        <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
+          <path d="M14 4a6.5 6.5 0 00-6.5 6.5v4.2c0 1-.4 1.9-1.1 2.6L5 19h18l-1.4-1.7a3.6 3.6 0 01-1.1-2.6v-4.2A6.5 6.5 0 0014 4z" fill="#FDE047" class="cartoon-stroke"/>
+          <path d="M11.5 19.5a2.5 2.5 0 005 0" fill="#F97316" class="cartoon-stroke"/>
+          <path d="M11 8.5c1-1.2 2.2-1.8 3.5-1.8" stroke="#FFF" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#FE2C55] text-white text-[10px] font-bold flex items-center justify-center shadow ring-1 ring-white dark:ring-[#121214]">3</span>
+      </button>
+
+      <button onclick="switchView('profile')" class="w-8 h-8 rounded-full overflow-hidden ring-2 ring-transparent hover:ring-[#FE2C55] transition flex-shrink-0" title="Profil Saya">
+        <div class="w-full h-full bg-gradient-to-br from-[#FE2C55] to-[#FF8A00] flex items-center justify-center text-white text-xs font-bold">AK</div>
+      </button>
+        <!-- 1. Untuk Anda (3D Human Character - Expressive Creator Wave) -->
+        <button data-nav="foryou" onclick="switchView('foryou')" class="nav-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5">
+          <span class="icon-3d-wrapper">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <defs>
+                <radialGradient id="h-skin-1" cx="35%" cy="25%" r="72%"><stop offset="0%" stop-color="#FFF0DE"/><stop offset="65%" stop-color="#F4B88B"/><stop offset="100%" stop-color="#C97B52"/></radialGradient>
+                <linearGradient id="h-shirt-1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FF4D79"/><stop offset="55%" stop-color="#FE2C55"/><stop offset="100%" stop-color="#9D174D"/></linearGradient>
+                <linearGradient id="h-hair-1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#60A5FA"/><stop offset="100%" stop-color="#1E1B4B"/></linearGradient>
+              </defs>
+              <ellipse cx="18" cy="32.2" rx="11" ry="2.8" fill="#0077FF" fill-opacity="0.28"/>
+              <path d="M7.5 30c0-5.4 4.8-9 10.5-9s10.5 3.6 10.5 9c0 1.6-1.4 2.5-3.4 2.5H10.9C8.9 32.5 7.5 31.6 7.5 30z" fill="url(#h-shirt-1)"/>
+              <path d="M14.5 22.5L18 26.5l3.5-4" stroke="#FFE4E6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="18" cy="14.2" r="7.8" fill="url(#h-skin-1)"/>
+              <path d="M10.2 13.5c0-5 3.7-8.2 7.8-8.2s7.8 3.2 7.8 8.2c-1.8-2.4-4.5-3.4-7.8-3.4s-6 1-7.8 3.4z" fill="url(#h-hair-1)"/>
+              <path d="M25.5 17.5l3.8-3.2c1-.8 2.4-.3 2.6 1 .2 1-.4 1.8-1.2 2.4l-2.6 2" stroke="#F4B88B" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="15.1" cy="14.8" r="1.35" fill="#0F172A"/><circle cx="15.5" cy="14.3" r="0.45" fill="#FFF"/>
+              <circle cx="20.9" cy="14.8" r="1.35" fill="#0F172A"/><circle cx="21.3" cy="14.3" r="0.45" fill="#FFF"/>
+              <path d="M15.6 18.2c1.4 1.4 3.4 1.4 4.8 0" stroke="#9A3412" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="13.2" cy="16.7" r="1.5" fill="#FB7185" fill-opacity="0.5"/>
+              <circle cx="22.8" cy="16.7" r="1.5" fill="#FB7185" fill-opacity="0.5"/>
+            </svg>
+          </span>
+          <span class="sidebar-label truncate">Untuk Anda</span>
+        </button>
+
+        <!-- 2. Mengikuti (3D Human Duo - Neon Squad) -->
+        <button data-nav="following" onclick="switchView('following')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5">
+          <span class="icon-3d-wrapper">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <defs>
+                <radialGradient id="h-skin-2a" cx="35%" cy="25%" r="72%"><stop offset="0%" stop-color="#FFF2E2"/><stop offset="100%" stop-color="#D99265"/></radialGradient>
+                <linearGradient id="h-shirt-2a" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22D3EE"/><stop offset="100%" stop-color="#0369A1"/></linearGradient>
+                <linearGradient id="h-shirt-2b" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#C084FC"/><stop offset="100%" stop-color="#5B21B6"/></linearGradient>
+              </defs>
+              <ellipse cx="18" cy="32.2" rx="12" ry="2.6" fill="#22D3EE" fill-opacity="0.22"/>
+              <path d="M16 29.2c0-4.3 3.5-7.3 8-7.3s8 3 8 7.3c0 1.6-1.3 2.5-3 2.5h-10c-1.7 0-3-.9-3-2.5z" fill="url(#h-shirt-2b)"/>
+              <circle cx="24" cy="14.2" r="5.8" fill="url(#h-skin-2a)"/>
+              <path d="M18.3 13.2c0-3.5 2.6-5.8 5.7-5.8s5.7 2.3 5.7 5.8c-1.4-1.8-3.2-2.4-5.7-2.4s-4.3.6-5.7 2.4z" fill="#3B0764"/>
+              <path d="M4.2 30c0-4.8 4.1-8 9.2-8s9.2 3.2 9.2 8c0 1.7-1.4 2.5-3.3 2.5H7.5c-1.9 0-3.3-.8-3.3-2.5z" fill="url(#h-shirt-2a)"/>
+              <circle cx="13.4" cy="13.8" r="6.6" fill="url(#h-skin-2a)"/>
+              <path d="M7 12.8c0-4 3-6.5 6.4-6.5s6.4 2.5 6.4 6.5c-1.6-2-3.7-2.6-6.4-2.6S8.6 10.8 7 12.8z" fill="#0F172A"/>
+              <circle cx="11.1" cy="14.2" r="1.15" fill="#0F172A"/><circle cx="15.7" cy="14.2" r="1.15" fill="#0F172A"/>
+              <path d="M12.2 17.2c.8.8 1.6.8 2.4 0" stroke="#9A3412" stroke-width="1.3" stroke-linecap="round"/>
+              <circle cx="29.5" cy="8.5" r="3.2" fill="#22D3EE"/><path d="M29.5 7v3M28 8.5h3" stroke="#0F172A" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="sidebar-label truncate">Mengikuti</span>
+        </button>
+
+        <!-- 3. Jelajahi (3D Human Explorer - Cyber Visor) -->
+        <button data-nav="explore" onclick="switchView('explore')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5">
+          <span class="icon-3d-wrapper">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <defs>
+                <radialGradient id="h-skin-3" cx="35%" cy="25%" r="72%"><stop offset="0%" stop-color="#FFF0DE"/><stop offset="100%" stop-color="#D99265"/></radialGradient>
+                <linearGradient id="h-shirt-3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#047857"/></linearGradient>
+                <linearGradient id="h-visor-3" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#00D2FF"/><stop offset="100%" stop-color="#A78BFA"/></linearGradient>
+              </defs>
+              <ellipse cx="18" cy="32.2" rx="11" ry="2.6" fill="#10B981" fill-opacity="0.25"/>
+              <path d="M7.5 30c0-5.2 4.8-8.6 10.5-8.6s10.5 3.4 10.5 8.6c0 1.6-1.4 2.5-3.4 2.5H10.9C8.9 32.5 7.5 31.6 7.5 30z" fill="url(#h-shirt-3)"/>
+              <circle cx="18" cy="14.8" r="7.4" fill="url(#h-skin-3)"/>
+              <path d="M9.2 11.2c0-4.2 4-7 8.8-7s8.8 2.8 8.8 7H9.2z" fill="#065F46"/>
+              <rect x="7.5" y="10.2" width="21" height="3" rx="1.5" fill="#10B981"/>
+              <rect x="11.5" y="13.3" width="13" height="4.2" rx="2.1" fill="url(#h-visor-3)" stroke="#0F172A" stroke-width="1.1"/>
+              <path d="M13.5 14.6h4" stroke="#FFF" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.8"/>
+              <path d="M16.2 19.8c1.2.9 2.4.9 3.6 0" stroke="#9A3412" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="sidebar-label truncate">Jelajahi</span>
+        </button>
+
+        <!-- 4. LIVE (3D Human Streamer - Glow Headset & Mic) -->
+        <button data-nav="live" onclick="switchView('live')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5">
+          <span class="icon-3d-wrapper relative">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <defs>
+                <radialGradient id="h-skin-4" cx="35%" cy="25%" r="72%"><stop offset="0%" stop-color="#FFF0DE"/><stop offset="100%" stop-color="#D99265"/></radialGradient>
+                <linearGradient id="h-shirt-4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FB7185"/><stop offset="100%" stop-color="#9F1239"/></linearGradient>
+              </defs>
+              <ellipse cx="18" cy="32.2" rx="11" ry="2.6" fill="#F43F5E" fill-opacity="0.28"/>
+              <path d="M7.5 30c0-5.2 4.8-8.6 10.5-8.6s10.5 3.4 10.5 8.6c0 1.6-1.4 2.5-3.4 2.5H10.9C8.9 32.5 7.5 31.6 7.5 30z" fill="url(#h-shirt-4)"/>
+              <circle cx="18" cy="14.8" r="7.4" fill="url(#h-skin-4)"/>
+              <path d="M9.2 13.8a8.8 8.8 0 0117.6 0" stroke="#1E293B" stroke-width="2.8" stroke-linecap="round"/>
+              <rect x="7.2" y="12.6" width="4" height="7.4" rx="2" fill="#FF2E63" stroke="#FFE4E6" stroke-width="0.8"/>
+              <rect x="24.8" y="12.6" width="4" height="7.4" rx="2" fill="#FF2E63" stroke="#FFE4E6" stroke-width="0.8"/>
+              <path d="M26 19.2c0 2.4-2.8 3-5.6 3" stroke="#38BDF8" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="15.2" cy="15.1" r="1.2" fill="#0F172A"/><circle cx="20.8" cy="15.1" r="1.2" fill="#0F172A"/>
+              <path d="M16.3 18.2c1.1 1 2.3 1 3.4 0" stroke="#9A3412" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+            <span class="live-dot absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-red-500 ring-2 ring-white dark:ring-[#121214]"></span>
+          </span>
+          <span class="sidebar-label truncate">LIVE</span>
+          <span class="sidebar-label ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-500/15 text-red-500">ON</span>
+        </button>
+
+        <!-- 5. Unggah (3D Human Creator - Spark Badge) -->
+        <button onclick="openUploadModal()" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5">
+          <span class="icon-3d-wrapper">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <defs>
+                <radialGradient id="h-skin-5" cx="35%" cy="25%" r="72%"><stop offset="0%" stop-color="#FFF0DE"/><stop offset="100%" stop-color="#D99265"/></radialGradient>
+                <linearGradient id="h-shirt-5" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#1D4ED8"/></linearGradient>
+              </defs>
+              <ellipse cx="18" cy="32.2" rx="11" ry="2.6" fill="#2563EB" fill-opacity="0.28"/>
+              <path d="M7.5 30c0-5.2 4.8-8.6 10.5-8.6s10.5 3.4 10.5 8.6c0 1.6-1.4 2.5-3.4 2.5H10.9C8.9 32.5 7.5 31.6 7.5 30z" fill="url(#h-shirt-5)"/>
+              <circle cx="18" cy="14.5" r="7.4" fill="url(#h-skin-5)"/>
+              <path d="M10.6 13.5c0-4.4 3.2-7 7.4-7s7.4 2.6 7.4 7c-1.7-2.2-4.2-3-7.4-3s-5.7.8-7.4 3z" fill="#1E3A8A"/>
+              <circle cx="27.8" cy="8.5" r="5.4" fill="#00D2FF" stroke="#FFF" stroke-width="1.2"/>
+              <path d="M27.8 6v5M25.3 8.5h5" stroke="#0F172A" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="15.2" cy="14.8" r="1.2" fill="#0F172A"/><circle cx="20.8" cy="14.8" r="1.2" fill="#0F172A"/>
+            </svg>
+          </span>
+          <span class="sidebar-label truncate">Unggah</span>
+        </button>
+
+        <!-- 6. Profil (3D Human VIP Avatar - Crown Glow) -->
+        <button data-nav="profile" onclick="switchView('profile')" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5">
+          <span class="icon-3d-wrapper">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <defs>
+                <radialGradient id="h-skin-6" cx="35%" cy="25%" r="72%"><stop offset="0%" stop-color="#FFF0DE"/><stop offset="100%" stop-color="#D99265"/></radialGradient>
+                <linearGradient id="h-bg-6" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FDE047"/><stop offset="50%" stop-color="#F97316"/><stop offset="100%" stop-color="#BE123C"/></linearGradient>
+              </defs>
+              <circle cx="18" cy="18.5" r="13.5" fill="url(#h-bg-6)"/>
+              <path d="M9.2 28.5c1.8-4.4 5-6.8 8.8-6.8s7 2.4 8.8 6.8A13.4 13.4 0 0118 32a13.4 13.4 0 01-8.8-3.5z" fill="#0F172A"/>
+              <circle cx="18" cy="15.8" r="6.2" fill="url(#h-skin-6)"/>
+              <path d="M12.5 9.8l2 3.2 3.5-3.8 3.5 3.8 2-3.2.8 4.2H11.7l.8-4.2z" fill="#FEF08A" stroke="#CA8A04" stroke-width="0.9"/>
+              <circle cx="15.7" cy="16.2" r="1.05" fill="#0F172A"/><circle cx="20.3" cy="16.2" r="1.05" fill="#0F172A"/>
+              <path d="M16.5 19c1 .8 2 .8 3 0" stroke="#9A3412" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="sidebar-label truncate">Profil</span>
+        </button>
+
+        <!-- 7. Pengaturan / Tema (3D Human Aurora Mode) -->
+        <button onclick="toggleTheme()" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-semibold text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-white/5">
+          <span class="icon-3d-wrapper">
+            <svg viewBox="0 0 36 36" class="w-8 h-8" fill="none">
+              <defs>
+                <radialGradient id="h-skin-7" cx="35%" cy="25%" r="72%"><stop offset="0%" stop-color="#FFF0DE"/><stop offset="100%" stop-color="#D99265"/></radialGradient>
+                <linearGradient id="h-shirt-7" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#A78BFA"/><stop offset="100%" stop-color="#3730A3"/></linearGradient>
+              </defs>
+              <ellipse cx="18" cy="32.2" rx="11" ry="2.6" fill="#818CF8" fill-opacity="0.28"/>
+              <path d="M7.5 30c0-5.2 4.8-8.6 10.5-8.6s10.5 3.4 10.5 8.6c0 1.6-1.4 2.5-3.4 2.5H10.9C8.9 32.5 7.5 31.6 7.5 30z" fill="url(#h-shirt-7)"/>
+              <circle cx="18" cy="15" r="7.2" fill="url(#h-skin-7)"/>
+              <path d="M11 14c0-4.2 3.2-6.8 7-6.8s7 2.6 7 6.8c-1.6-2-3.8-2.8-7-2.8s-5.4.8-7 2.8z" fill="#1E1B4B"/>
+              <path d="M28.5 11.2a4.2 4.2 0 01-5-5 4.4 4.4 0 105 5z" fill="#FDE047"/>
+              <circle cx="29.5" cy="5.5" r="1.1" fill="#38BDF8"/>
+              <circle cx="15.3" cy="15.4" r="1.1" fill="#0F172A"/><circle cx="20.7" cy="15.4" r="1.1" fill="#0F172A"/>
+            </svg>
+          </span>
+          <span id="themeLabel" class="sidebar-label truncate">Tema: Gelap</span>
+        </button>
+      </nav>
+
+      <div class="my-4 border-t border-gray-200 dark:border-white/10"></div>
+
+      <!-- Akun yang Disarankan -->
+      <div class="px-1">
+        <p class="sidebar-section-title text-xs font-semibold text-gray-500 dark:text-gray-400 px-2 mb-2.5">Akun yang disarankan</p>
+        <div id="suggestedAccountsList" class="space-y-1.5"></div>
+      </div>
+
+      <div class="mt-auto pt-6 px-2 sidebar-section-title">
+        <p class="text-[11px] text-gray-400 leading-relaxed">© 2026 KlipKita • Panduan Desain Ikon 3D Multiplatform</p>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 relative h-[calc(100vh-78px)] overflow-hidden rounded-2xl bg-transparent">
+
+      <!-- VIEW 1: FEED VIDEO (Untuk Anda / Mengikuti / LIVE) -->
+      <section id="view-feed" class="w-full h-full relative">
+        <div id="videoFeedContainer" class="video-feed-container px-0 sm:px-4"></div>
+        <!-- Floating Scroll Arrows (Desktop) -->
+        <div class="hidden lg:flex flex-col gap-2 fixed right-6 top-1/2 -translate-y-1/2 z-20" id="feedNavArrows">
+          <button onclick="scrollFeed(-1)" class="w-10 h-10 rounded-full bg-white/80 dark:bg-[#1C1C1F]/90 hover:bg-white dark:hover:bg-[#2A2A30] border border-gray-200 dark:border-white/10 flex items-center justify-center shadow-lg transition" title="Video Sebelumnya (Panah Atas)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7"/></svg>
+          </button>
+          <button onclick="scrollFeed(1)" class="w-10 h-10 rounded-full bg-white/80 dark:bg-[#1C1C1F]/90 hover:bg-white dark:hover:bg-[#2A2A30] border border-gray-200 dark:border-white/10 flex items-center justify-center shadow-lg transition" title="Video Berikutnya (Panah Bawah)">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 2: JELAJAHI (Grid Filter Kategori) -->
+      <section id="view-explore" class="hidden w-full h-full overflow-y-auto custom-scroll p-4 sm:p-6 pb-24">
+        <div class="max-w-6xl mx-auto">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight">Jelajahi KlipKita</h1>
+              <p class="text-sm text-gray-500 dark:text-gray-400">Temukan tren terbaru sesuai minatmu</p>
+            </div>
+          </div>
+
+          <!-- Category Pills -->
+          <div id="exploreCategories" class="flex items-center gap-2 overflow-x-auto pb-3 mb-4 custom-scroll"></div>
+
+          <!-- Sub-Filter Ruang Ceramah (6 Agama & Kepercayaan/Spiritual) -->
+          <div id="ceramahSubCategories" class="hidden flex items-center gap-2 overflow-x-auto pb-3 mb-4 custom-scroll"></div>
+
+          <!-- Explore Grid -->
+          <div id="exploreGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: PROFIL -->
+      <section id="view-profile" class="hidden w-full h-full overflow-y-auto custom-scroll p-4 sm:p-6 pb-24">
+        <div class="max-w-4xl mx-auto">
+          <!-- Profile Header -->
+          <div class="bg-white dark:bg-[#18181B] rounded-2xl p-5 sm:p-7 border border-gray-200 dark:border-white/10 mb-6 flex flex-col sm:flex-row items-center sm:items-start gap-5">
+            <div class="phoenix-logo-wrap w-24 h-24 rounded-full bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#0077FF] p-1 shadow-xl shadow-blue-500/30 flex-shrink-0">
+              <div class="w-full h-full rounded-full bg-[#0B1120] flex items-center justify-center">
+                <svg class="w-14 h-14" viewBox="0 0 36 36" fill="none">
+                  <path d="M18 3C16.5 6 14 7.5 14 10.5c0 1.4.8 2.5 1.8 3.2-2.8-1-5.8-3.8-8.8-3.2 1.8 2.2 2.4 4.4 2.1 6.2-2.2-.8-4-.5-5.6.4 2.3 1.4 3.8 3.5 4.2 5.6 1.8-.3 3.5.3 4.8 1.5-1.1 2-1.8 4.4-1.5 7.3 2.5-1.8 4.8-4.5 6-7.6 1.2 3.1 3.5 5.8 6 7.6.3-2.9-.4-5.3-1.5-7.3 1.3-1.2 3-1.8 4.8-1.5.4-2.1 1.9-4.2 4.2-5.6-1.6-.9-3.4-1.2-5.6-.4-.3-1.8.3-4 2.1-6.2-3-.6-6 2.2-8.8 3.2 1-.7 1.8-1.8 1.8-3.2C22 7.5 19.5 6 18 3z" fill="url(#g-phoenix-blue)" stroke="#E0F2FE" stroke-width="0.9" stroke-linejoin="round"/>
+                  <path d="M18 8c1.1 1.8 1.6 3.5 1.2 5.1-.4 1.6-1.2 2.5-1.2 2.5s-.8-.9-1.2-2.5C16.4 11.5 16.9 9.8 18 8z" fill="#E0F2FE"/>
+                  <path d="M11 15.5c2.2 1.6 4.4 2.5 7 2.5s4.8-.9 7-2.5" stroke="#7DD3FC" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+            <div class="flex-1 text-center sm:text-left">
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-1">
+                <h2 class="text-2xl font-extrabold" id="profileDisplayHandle">@andikreator</h2>
+                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-[#20D5EC] text-white text-[11px] mx-auto sm:mx-0">✓</span>
+              </div>
+              <p class="text-sm font-medium text-gray-600 dark:text-gray-300 mb-1" id="profileDisplayBio">Andi Pratama • Kreator UI/UX & Video Pendek Indonesia 🇮🇩</p>
+              <a href="#" onclick="event.preventDefault(); showToast('Membuka tautan profil...')" id="profileDisplayLink" class="text-xs font-semibold text-[#0077FF] dark:text-[#38BDF8] hover:underline inline-block mb-3">klipkita.app/@andikreator</a>
+              <div class="flex items-center justify-center sm:justify-start gap-6 text-sm mb-4">
+                <div><span class="font-bold text-base" id="statFollowing">12</span> <span class="text-gray-500 dark:text-gray-400">Mengikuti</span></div>
+                <div><span class="font-bold text-base">48.2K</span> <span class="text-gray-500 dark:text-gray-400">Pengikut</span></div>
+                <div><span class="font-bold text-base" id="statLikes">1.2M</span> <span class="text-gray-500 dark:text-gray-400">Suka</span></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <button onclick="openUploadModal()" class="px-4 py-2 rounded-lg bg-[#FE2C55] hover:bg-[#e5234a] text-white text-sm font-semibold transition">+ Unggah Video Baru</button>
+                <button onclick="switchProfileTab('account')" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-white/15 hover:bg-gray-100 dark:hover:bg-white/10 text-sm font-semibold transition">Edit Profil & Pengaturan</button>
+                <button onclick="showToast('Profil siap dibagikan! Tautan disalin.')" class="px-4 py-2 rounded-lg border border-gray-300 dark:border-white/15 hover:bg-gray-100 dark:hover:bg-white/10 text-sm font-semibold transition">Bagikan</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hasil Poin & Penghasilan (Rp) -->
+          <div class="bg-white dark:bg-[#18181B] rounded-2xl p-5 border border-gray-200 dark:border-white/10 mb-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-green-600 text-white font-black text-sm flex items-center justify-center shadow-md shadow-emerald-500/25">Rp</div>
+                <div>
+                  <h3 class="text-base font-extrabold leading-tight">Hasil Poin & Penghasilan</h3>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Tarif: 1.000 follow = Rp16.000 • 20.000 like = Rp16.000 • 5 jam live = Rp16.000</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="text-right">
+                  <p class="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Total Estimasi</p>
+                  <p class="text-lg font-extrabold text-emerald-500" id="totalEarningsIdr">Rp7.452.800</p>
+                </div>
+                <button onclick="withdrawEarnings()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow-lg shadow-emerald-500/25 transition whitespace-nowrap">
+                  Tarik Rp
+                </button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <!-- Follow -->
+              <div class="rounded-xl p-3.5 bg-gray-50 dark:bg-[#222226] border border-gray-200/70 dark:border-white/5 hover:border-emerald-500/40 transition">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Poin Follow</span>
+                  <span class="px-1.5 h-6 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-black flex items-center justify-center">Rp</span>
+                </div>
+                <p class="text-lg font-extrabold text-gray-900 dark:text-white" id="earnFollowIdr">Rp771.200</p>
+                <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">48.200 follow (1.000 = Rp16rb)</p>
+              </div>
+
+              <!-- Like -->
+              <div class="rounded-xl p-3.5 bg-gray-50 dark:bg-[#222226] border border-gray-200/70 dark:border-white/5 hover:border-emerald-500/40 transition">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Poin Like</span>
+                  <span class="px-1.5 h-6 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-black flex items-center justify-center">Rp</span>
+                </div>
+                <p class="text-lg font-extrabold text-gray-900 dark:text-white" id="earnLikeIdr">Rp960.000</p>
+                <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">1.200.000 like (20.000 = Rp16rb)</p>
+              </div>
+
+              <!-- Jam LIVE -->
+              <div class="rounded-xl p-3.5 bg-gray-50 dark:bg-[#222226] border border-gray-200/70 dark:border-white/5 hover:border-emerald-500/40 transition">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Durasi LIVE</span>
+                  <span class="px-1.5 h-6 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-black flex items-center justify-center">Rp</span>
+                </div>
+                <p class="text-lg font-extrabold text-gray-900 dark:text-white" id="earnLiveIdr">Rp152.000</p>
+                <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">47.5 jam live (5 jam = Rp16rb)</p>
+              </div>
+
+              <!-- Gift -->
+              <div class="rounded-xl p-3.5 bg-gray-50 dark:bg-[#222226] border border-gray-200/70 dark:border-white/5 hover:border-emerald-500/40 transition">
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="text-xs font-semibold text-gray-500 dark:text-gray-400">Poin Gift</span>
+                  <span class="px-1.5 h-6 rounded-full bg-emerald-500/15 text-emerald-500 text-[11px] font-black flex items-center justify-center">Rp</span>
+                </div>
+                <p class="text-lg font-extrabold text-gray-900 dark:text-white" id="earnGiftIdr">Rp5.569.600</p>
+                <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">1.740 gift diterima</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Profile Tabs -->
+          <div class="flex items-center gap-5 sm:gap-7 border-b border-gray-200 dark:border-white/10 mb-5 overflow-x-auto custom-scroll">
+            <button id="tabMyVideos" onclick="switchProfileTab('my')" class="pb-3 text-sm font-bold border-b-2 border-[#FE2C55] text-[#FE2C55] whitespace-nowrap">Video Saya</button>
+            <button id="tabLikedVideos" onclick="switchProfileTab('liked')" class="pb-3 text-sm font-bold border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white whitespace-nowrap">Disukai</button>
+            <button id="tabSavedVideos" onclick="switchProfileTab('saved')" class="pb-3 text-sm font-bold border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white whitespace-nowrap">Tersimpan</button>
+            <button id="tabAccountSettings" onclick="switchProfileTab('account')" class="pb-3 text-sm font-bold border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white whitespace-nowrap">Akun & Pengaturan</button>
+          </div>
+
+          <div id="profileGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
+          <div id="profileSettingsContainer" class="hidden space-y-5"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 h-14 bg-white/95 dark:bg-[#121214]/95 backdrop-blur-md border-t border-gray-200 dark:border-white/10 z-40 flex items-center justify-around px-2">
+    <button onclick="switchView('foryou')" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-[#FE2C55]">
+      <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+      Beranda
+    </button>
+    <button onclick="switchView('explore')" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-gray-500 dark:text-gray-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></svg>
+      Jelajahi
+    </button>
+    <button onclick="openUploadModal()" class="w-11 h-8 rounded-lg bg-gradient-to-r from-[#25F4EE] via-white to-[#FE2C55] p-[2px] flex items-center justify-center shadow">
+      <div class="w-full h-full bg-[#121214] rounded-[6px] flex items-center justify-center text-white font-bold text-lg leading-none">+</div>
+    </button>
+    <button onclick="switchView('following')" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-gray-500 dark:text-gray-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 11a4 4 0 10-8 0 4 4 0 008 0zM4 20a8 8 0 0116 0"/></svg>
+      Mengikuti
+    </button>
+    <button onclick="switchView('profile')" class="flex flex-col items-center gap-0.5 text-[10px] font-semibold text-gray-500 dark:text-gray-400">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg>
+      Profil
+    </button>
+  </nav>
+
+  <!-- COMMENTS DRAWER -->
+  <div id="commentDrawerBackdrop" onclick="closeComments()" class="hidden fixed inset-0 bg-black/50 z-50 backdrop-blur-[2px]"></div>
+  <aside id="commentDrawer" class="fixed top-0 right-0 bottom-0 w-full sm:w-[390px] bg-white dark:bg-[#18181B] border-l border-gray-200 dark:border-white/10 z-50 transform translate-x-full transition-transform duration-250 ease-out flex flex-col">
+    <div class="px-4 py-3.5 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
+      <h3 class="font-bold text-base"><span id="commentCountTitle">0</span> Komentar</h3>
+      <button onclick="closeComments()" class="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div id="commentsList" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-4"></div>
+    <form onsubmit="submitComment(event)" class="p-3 border-t border-gray-200 dark:border-white/10 flex items-center gap-2 bg-white dark:bg-[#18181B]">
+      <input id="commentInput" type="text" placeholder="Tulis komentar seru..." class="flex-1 h-10 px-4 rounded-full bg-gray-100 dark:bg-[#26262B] text-sm outline-none focus:ring-2 focus:ring-[#FE2C55]/50" />
+      <button type="submit" class="h-10 px-4 rounded-full bg-[#FE2C55] hover:bg-[#e5234a] text-white text-sm font-semibold transition">Kirim</button>
+    </form>
+  </aside>
+
+  <!-- UPLOAD MODAL -->
+  <div id="uploadModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
+    <div class="w-full max-w-lg bg-white dark:bg-[#1C1C1F] rounded-2xl border border-gray-200 dark:border-white/10 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-gray-200 dark:border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold">Unggah Video Baru</h3>
+          <p class="text-xs text-gray-500 dark:text-gray-400">Video akan langsung muncul di feed "Untuk Anda"</p>
+        </div>
+        <button onclick="closeUploadModal()" class="w-8 h-8 rounded-full hover:bg-gray-100 dark:hover:bg-white/10 flex items-center justify-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="handleUploadSubmit(event)" class="p-5 space-y-4">
+        <!-- Drop Zone Simulation -->
+        <div class="border-2 border-dashed border-gray-300 dark:border-white/20 rounded-xl p-5 text-center bg-gray-50 dark:bg-[#242429]/60">
+          <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-[#7DD3FC] to-[#2563EB] flex items-center justify-center text-white mb-2 shadow-lg">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.9A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+          </div>
+          <p class="text-sm font-semibold">Pilih warna tema visual simulasi video</p>
+          <div id="uploadThemePicker" class="flex items-center justify-center gap-2.5 mt-3">
+            <button type="button" data-theme="linear-gradient(135deg,#FE2C55,#7C3AED,#0EA5E9)" class="theme-dot w-8 h-8 rounded-full ring-2 ring-offset-2 ring-[#FE2C55] dark:ring-offset-[#1C1C1F]" style="background:linear-gradient(135deg,#FE2C55,#7C3AED,#0EA5E9)"></button>
+            <button type="button" data-theme="linear-gradient(135deg,#059669,#06B6D4,#3B82F6)" class="theme-dot w-8 h-8 rounded-full opacity-75 hover:opacity-100" style="background:linear-gradient(135deg,#059669,#06B6D4,#3B82F6)"></button>
+            <button type="button" data-theme="linear-gradient(135deg,#F97316,#EC4899,#8B5CF6)" class="theme-dot w-8 h-8 rounded-full opacity-75 hover:opacity-100" style="background:linear-gradient(135deg,#F97316,#EC4899,#8B5CF6)"></button>
+            <button type="button" data-theme="linear-gradient(135deg,#1E293B,#4F46E5,#06B6D4)" class="theme-dot w-8 h-8 rounded-full opacity-75 hover:opacity-100" style="background:linear-gradient(135deg,#1E293B,#4F46E5,#06B6D4)"></button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5 text-gray-600 dark:text-gray-300">Caption & Hashtag</label>
+          <textarea id="uploadCaption" required rows="3" placeholder="Ceritakan video serumu... #klipkita #viral" class="w-full rounded-xl p-3 bg-gray-100 dark:bg-[#26262B] text-sm outline-none focus:ring-2 focus:ring-[#FE2C55]/50"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5 text-gray-600 dark:text-gray-300">Kategori</label>
+            <select id="uploadCategory" class="w-full h-10 px-3 rounded-xl bg-gray-100 dark:bg-[#26262B] text-sm outline-none">
+              <option value="Musik">Musik</option>
+              <option value="Komedi">Komedi</option>
+              <option value="Kuliner">Kuliner</option>
+              <option value="Travel">Travel</option>
+              <option value="Teknologi">Teknologi</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5 text-gray-600 dark:text-gray-300">Audio / Lagu</label>
+            <input id="uploadAudio" type="text" value="Suara asli - @andikreator" class="w-full h-10 px-3 rounded-xl bg-gray-100 dark:bg-[#26262B] text-sm outline-none" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeUploadModal()" class="px-4 py-2 rounded-xl text-sm font-semibold hover:bg-gray-100 dark:hover:bg-white/10">Batal</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-[#FE2C55] hover:bg-[#e5234a] text-white text-sm font-bold shadow-lg shadow-[#FE2C55]/30 transition">Posting Sekarang</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-all duration-200 transform translate-y-2">
+    <div id="toastText" class="px-4 py-2.5 rounded-full bg-gray-900/95 dark:bg-white/95 text-white dark:text-gray-900 text-sm font-semibold shadow-xl"></div>
+  </div>
+
+  <!-- LIVE BERSAMA ROOM MODAL -->
+  <div id="liveRoomModal" class="hidden fixed inset-0 z-[70] bg-[#0B0B0F] text-white flex flex-col">
+    <!-- Top Bar LIVE -->
+    <div class="px-3 sm:px-5 py-3 bg-black/60 border-b border-white/10 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="px-2 py-0.5 rounded bg-red-600 text-[10px] font-extrabold tracking-wider flex items-center gap-1 flex-shrink-0"><span class="live-dot w-1.5 h-1.5 rounded-full bg-white"></span>LIVE BERSAMA</span>
+        <span id="liveRoomTitle" class="font-bold text-sm truncate">Room LIVE KlipKita</span>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <div class="px-2.5 py-1 rounded-full bg-white/10 text-xs font-bold flex items-center gap-1">
+          <span>👁️</span><span id="liveViewerCount">1.240</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-bold flex items-center gap-1">
+          <span>🪙</span><span id="liveUserPoints">2.500.000</span>
+        </div>
+        <button onclick="openTopUpModal()" class="px-2.5 py-1 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-bold transition">+ Top Up</button>
+        <button onclick="closeLiveRoom()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center font-bold">✕</button>
+      </div>
+    </div>
+
+    <!-- Main Body: Stage (10 Kursi Tamu + Tap Magnet) & Chat -->
+    <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <!-- Stage Kiri: Tap-Tap Area & 10 Tamu -->
+      <div id="liveTapStage" onclick="handleLiveTap(event)" class="relative flex-1 p-4 flex flex-col justify-between overflow-y-auto custom-scroll cursor-pointer select-none" style="background: radial-gradient(circle at top, #1e1b4b 0%, #09090b 65%);">
+        <!-- Info Magnet Pengunjung -->
+        <div class="flex items-center justify-between gap-2 mb-3 pointer-events-none">
+          <div class="px-3 py-1.5 rounded-full bg-white/10 backdrop-blur text-[11px] font-semibold">
+            ✨ Tap-tap layar sebagai <b>Magnet Pengunjung</b>: <span id="liveTapCounter" class="text-[#25F4EE] font-extrabold">0</span> tap
+          </div>
+          <div class="px-3 py-1.5 rounded-full bg-pink-500/20 text-pink-300 text-[11px] font-bold">
+            Slot Tamu: <span id="liveSeatCount">2</span>/10
+          </div>
+        </div>
+
+        <!-- Grid 10 Kursi Pengunjung LIVE Bersama -->
+        <div id="liveSeatsGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 my-auto z-10" onclick="event.stopPropagation()"></div>
+
+        <!-- Animasi Banner Gift -->
+        <div id="liveGiftBanner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-2xl bg-gradient-to-r from-amber-500 via-pink-500 to-violet-600 shadow-2xl text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 whitespace-nowrap"></div>
+
+        <!-- Action Bar Bawah Stage -->
+        <div class="mt-4 flex flex-wrap items-center justify-center gap-2 z-10" onclick="event.stopPropagation()">
+          <button onclick="inviteGuestToLive()" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-xs font-bold shadow-lg transition">➕ Undang Pengunjung (Max 10)</button>
+          <button onclick="handleLiveTap(event)" class="px-4 py-2 rounded-xl bg-pink-600 hover:bg-pink-500 text-xs font-bold shadow-lg transition">❤️ Tap-Tap Magnet</button>
+          <button onclick="openGiftModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 hover:opacity-90 text-gray-900 text-xs font-black shadow-lg transition">🎁 Kirim Gift (30 Item)</button>
+        </div>
+      </div>
+
+      <!-- Panel Kanan: Komentar LIVE + Emote Lucu -->
+      <div class="w-full lg:w-[340px] h-[280px] lg:h-auto bg-black/50 border-t lg:border-t-0 lg:border-l border-white/10 flex flex-col">
+        <div class="px-3 py-2 border-b border-white/10 text-xs font-bold text-gray-300">💬 Komentar LIVE</div>
+        <div id="liveChatList" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-2 text-xs"></div>
+        <!-- Emote Lucu & Bercanda -->
+        <div id="liveEmoteBar" class="px-2 py-1.5 border-t border-white/10 flex items-center gap-1.5 overflow-x-auto custom-scroll"></div>
+        <form onsubmit="sendLiveChat(event)" class="p-2.5 border-t border-white/10 flex items-center gap-2">
+          <input id="liveChatInput" type="text" placeholder="Komentar lucu di LIVE..." class="flex-1 h-9 px-3 rounded-full bg-white/10 text-xs outline-none focus:ring-2 focus:ring-pink-500" />
+          <button type="submit" class="h-9 px-3.5 rounded-full bg-[#FE2C55] hover:bg-[#e5234a] text-xs font-bold">Kirim</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIFT MODAL (30 ITEM UNIK: 1 - 10.000.000 POIN) -->
+  <div id="liveGiftModal" class="hidden fixed inset-0 z-[80] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full max-w-2xl max-h-[82vh] bg-[#18181B] text-white rounded-t-2xl sm:rounded-2xl border border-white/10 flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-sm">🎁 Pilih Gift Unik (30 Item)</h3>
+          <p class="text-[11px] text-gray-400">Saldo kamu: <span id="giftModalBalance" class="text-amber-400 font-bold">2.500.000</span> poin</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openTopUpModal()" class="px-3 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-[11px] font-bold">Top Up Google Play / E-Wallet</button>
+          <button onclick="closeGiftModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+        </div>
+      </div>
+      <div id="liveGiftGrid" class="flex-1 overflow-y-auto custom-scroll p-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- TOP UP POIN MODAL (GOOGLE PLAY & DOMPET DIGITAL) -->
+  <div id="topUpModal" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-[#18181B] text-white rounded-2xl border border-white/10 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-base">💳 Top Up Poin Gift</h3>
+        <button onclick="closeTopUpModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">✕</button>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-gray-400 mb-2">Pilih Metode Pembayaran</p>
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold" id="paymentMethods">
+          <button type="button" onclick="selectPayment(this, 'Google Play')" class="pay-btn p-2.5 rounded-xl border border-emerald-500 bg-emerald-500/20 text-emerald-300">Google Play</button>
+          <button type="button" onclick="selectPayment(this, 'DANA')" class="pay-btn p-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10">DANA</button>
+          <button type="button" onclick="selectPayment(this, 'OVO')" class="pay-btn p-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10">OVO</button>
+          <button type="button" onclick="selectPayment(this, 'GoPay')" class="pay-btn p-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10">GoPay</button>
+          <button type="button" onclick="selectPayment(this, 'ShopeePay')" class="pay-btn p-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10">ShopeePay</button>
+          <button type="button" onclick="selectPayment(this, 'QRIS / LinkAja')" class="pay-btn p-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10">QRIS / LinkAja</button>
+        </div>
+      </div>
+      <div>
+        <p class="text-xs font-semibold text-gray-400 mb-2">Pilih Paket Poin</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="buyPoints(1000)" class="p-2.5 rounded-xl bg-white/5 hover:bg-amber-500/20 border border-white/10 text-left">
+            <div class="text-sm font-black text-amber-400">1.000 Poin</div>
+            <div class="text-[11px] text-gray-400">Rp1.000</div>
+          </button>
+          <button onclick="buyPoints(50000)" class="p-2.5 rounded-xl bg-white/5 hover:bg-amber-500/20 border border-white/10 text-left">
+            <div class="text-sm font-black text-amber-400">50.000 Poin</div>
+            <div class="text-[11px] text-gray-400">Rp49.000</div>
+          </button>
+          <button onclick="buyPoints(1000000)" class="p-2.5 rounded-xl bg-white/5 hover:bg-amber-500/20 border border-white/10 text-left">
+            <div class="text-sm font-black text-amber-400">1.000.000 Poin</div>
+            <div class="text-[11px] text-gray-400">Rp950.000</div>
+          </button>
+          <button onclick="buyPoints(10000000)" class="p-2.5 rounded-xl bg-white/5 hover:bg-amber-500/20 border border-white/10 text-left">
+            <div class="text-sm font-black text-amber-400">10.000.000 Poin</div>
+            <div class="text-[11px] text-gray-400">Rp9.000.000</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // GLOBAL STATE & MOCK DATA
+    // ==========================================
+    let currentView = 'foryou';
+    let currentExploreCategory = 'Semua';
+    let currentCeramahSub = 'Semua';
+    let currentProfileTab = 'my';
+    let searchQuery = '';
+    let isMuted = true;
+    let activeCommentVideoId = null;
+    let selectedUploadGradient = 'linear-gradient(135deg,#FE2C55,#7C3AED,#0EA5E9)';
+
+    const categories = ['Semua', 'Ruang Debat', 'Ruang Orasi', 'Ruang Diskusi', 'Ruang Game', 'Ruang Ceramah', 'Tabiat Unik', 'Hobi & ASMR', 'Gaya Hidup', 'Musik', 'Komedi', 'Kuliner', 'Travel', 'Teknologi'];
+    const ceramahSubCategories = ['Semua', 'Islam', 'Kristen Protestan', 'Katolik', 'Hindu', 'Buddha', 'Konghucu', 'Kepercayaan & Spiritual'];
+    const suggestedAccounts = [
+      { id: 's1', name: 'Dina Larasati', handle: '@dinalaras', initials: 'DL', avatarBg: 'from-pink-500 to-rose-500', verified: true, followed: false },
+      { id: 's2', name: 'Raka Kopi', handle: '@rakakopi', initials: 'RK', avatarBg: 'from-amber-500 to-orange-600', verified: true, followed: true },
+      { id: 's3', name: 'Sinta ASMR', handle: '@sintaasmr', initials: 'SA', avatarBg: 'from-cyan-500 to-blue-600', verified: false, followed: false },
+      { id: 's4', name: 'Bimo Tech', handle: '@bimotech', initials: 'BT', avatarBg: 'from-indigo-500 to-purple-600', verified: true, followed: false },
+    ];
+
+    // 15+ Item Unik: Tabiat & Kegemaran Manusia
+    const videos = [
+      {
+        id: 'v1', author: 'Raka Kopi', handle: '@rakakopi', verified: true,
+        avatarBg: 'from-amber-500 to-orange-600', initials: 'RK',
+        caption: 'Tabiat wajib sebelum mulai kerja: seduh kopi subuh sambil dengerin suara air mendidih ☕✨ #ngopisubuh #tabiatunik',
+        category: 'Tabiat Unik', audio: 'Lo-Fi Pagi Tenang - @rakakopi',
+        gradient: 'linear-gradient(135deg, #451a03, #92400e, #d97706)',
+        likes: 12400, liked: true, bookmarked: true, followed: true, isLive: false, isMine: false,
+        comments: [{ user: '@dinalaras', text: 'Relate banget! Gak bisa fokus tanpa kopi pagi.', time: '2j lalu' }],
+        visualEmoji: '☕', visualTag: 'NGOPI SUBUH'
+      },
+      {
+        id: 'v2', author: 'Bimo Tech', handle: '@bimotech', verified: true,
+        avatarBg: 'from-indigo-500 to-purple-600', initials: 'BT',
+        caption: 'Kepuasan hakiki manusia: merapikan kabel meja kerja sampai gak kelihatan satu pun 🔌😌 #desksetup #tabiatunik',
+        category: 'Teknologi', audio: 'Synthwave Chill - @bimotech',
+        gradient: 'linear-gradient(135deg, #1e1b4b, #4338ca, #06b6d4)',
+        likes: 28900, liked: false, bookmarked: true, followed: false, isLive: false, isMine: false,
+        comments: [{ user: '@andikreator', text: 'Tutorial cable tray-nya dong bang!', time: '5j lalu' }],
+        visualEmoji: '🔌', visualTag: 'CABLE MANAGEMENT'
+      },
+      {
+        id: 'v3', author: 'Sinta ASMR', handle: '@sintaasmr', verified: false,
+        avatarBg: 'from-cyan-500 to-blue-600', initials: 'SA',
+        caption: 'LIVE: ASMR hujan deras di atap seng + suara ketikan keyboard mekanikal 🌧️⌨️ #asmr #live',
+        category: 'Hobi & ASMR', audio: 'Rain & Mechanical Keys LIVE',
+        gradient: 'linear-gradient(135deg, #0f172a, #1d4ed8, #38bdf8)',
+        likes: 9540, liked: true, bookmarked: false, followed: true, isLive: true, isMine: false,
+        comments: [],
+        visualEmoji: '🌧️', visualTag: 'ASMR HUJAN'
+      },
+      {
+        id: 'v4', author: 'Andi Pratama', handle: '@andikreator', verified: true,
+        avatarBg: 'from-[#FE2C55] to-[#FF8A00]', initials: 'AK',
+        caption: 'Menata ulang buku berdasarkan gradasi warna padahal besok juga diambil lagi 📚🎨 #kegemaran #gayahidup',
+        category: 'Gaya Hidup', audio: 'Suara asli - @andikreator',
+        gradient: 'linear-gradient(135deg, #be123c, #9333ea, #3b82f6)',
+        likes: 18300, liked: true, bookmarked: false, followed: true, isLive: false, isMine: true,
+        comments: [{ user: '@sintaasmr', text: 'Estetik banget rak bukunya!', time: '1h lalu' }],
+        visualEmoji: '📚', visualTag: 'TATA BUKU'
+      },
+      {
+        id: 'v5', author: 'Dina Larasati', handle: '@dinalaras', verified: true,
+        avatarBg: 'from-pink-500 to-rose-500', initials: 'DL',
+        caption: 'Thrift hunting jam 7 pagi demi jaket vintage Rp25 ribuan! 🧥🔥 #thrift #gayahidup',
+        category: 'Gaya Hidup', audio: 'City Pop Vibes - @dinalaras',
+        gradient: 'linear-gradient(135deg, #831843, #db2777, #fb7185)',
+        likes: 34200, liked: false, bookmarked: false, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🧥', visualTag: 'THRIFT HUNTING'
+      },
+      {
+        id: 'v6', author: 'Nando Malam', handle: '@nandomalam', verified: false,
+        avatarBg: 'from-slate-700 to-zinc-900', initials: 'NM',
+        caption: 'Bilang mau tidur jam 10, tau-tau udah jam 2 pagi nonton tutorial bikin rumah dari bambu 🦉📱 #begadang #tabiatunik',
+        category: 'Komedi', audio: 'Night Owl Beat',
+        gradient: 'linear-gradient(135deg, #09090b, #312e81, #4f46e5)',
+        likes: 67800, liked: true, bookmarked: true, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🦉', visualTag: 'BEGADANG SCROLL'
+      },
+      {
+        id: 'v7', author: 'Kiki Aroma', handle: '@kikiaroma', verified: true,
+        avatarBg: 'from-emerald-500 to-teal-600', initials: 'KA',
+        caption: 'Siapa yang hobi cium bau buku baru & tanah basah habis hujan? 🌿📖 #tabiatunik #petrichor',
+        category: 'Tabiat Unik', audio: 'Acoustic Breeze',
+        gradient: 'linear-gradient(135deg, #064e3b, #059669, #34d399)',
+        likes: 41200, liked: false, bookmarked: false, followed: true, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🌿', visualTag: 'BAU HUJAN'
+      },
+      {
+        id: 'v8', author: 'Tio Kuliner', handle: '@tiokuliner', verified: true,
+        avatarBg: 'from-orange-500 to-red-600', initials: 'TK',
+        caption: 'Makan mie instan pake nasi + kerupuk, terus kuahnya disisain terakhir biar makin mantap 🍜🔥 #kuliner',
+        category: 'Kuliner', audio: 'Makan Enak Sound',
+        gradient: 'linear-gradient(135deg, #7c2d12, #ea580c, #facc15)',
+        likes: 52100, liked: false, bookmarked: false, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🍜', visualTag: 'MIE INSTAN'
+      },
+      {
+        id: 'v9', author: 'Maya Catat', handle: '@mayacatat', verified: false,
+        avatarBg: 'from-violet-500 to-fuchsia-600', initials: 'MC',
+        caption: 'LIVE: Nulis jurnal harian pakai pulpen gel tinta biru & stiker pastel 📓✨ #journaling #live',
+        category: 'Hobi & ASMR', audio: 'Pen Scratch ASMR LIVE',
+        gradient: 'linear-gradient(135deg, #4c1d95, #7e22ce, #e879f9)',
+        likes: 15800, liked: false, bookmarked: false, followed: false, isLive: true, isMine: false,
+        comments: [],
+        visualEmoji: '📓', visualTag: 'JOURNALING'
+      },
+      {
+        id: 'v10', author: 'Fajar Jalan', handle: '@fajarjalan', verified: true,
+        avatarBg: 'from-sky-500 to-cyan-600', initials: 'FJ',
+        caption: 'Hobi diam-diam: duduk di dekat jendela pesawat sambil melamun lihat awan ✈️☁️ #travel #tabiatunik',
+        category: 'Travel', audio: 'Skyline Dreams',
+        gradient: 'linear-gradient(135deg, #0c4a6e, #0284c7, #7dd3fc)',
+        likes: 29400, liked: false, bookmarked: false, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '✈️', visualTag: 'WINDOW SEAT'
+      },
+      {
+        id: 'v11', author: 'Lulu Musik', handle: '@lulumusik', verified: true,
+        avatarBg: 'from-rose-500 to-pink-600', initials: 'LM',
+        caption: 'Replay satu lagu yang sama 47 kali dalam sehari sampai hafal semua instrumennya 🎧🔁 #musik',
+        category: 'Musik', audio: 'Repeat Mode ON',
+        gradient: 'linear-gradient(135deg, #881337, #e11d48, #fb923c)',
+        likes: 46300, liked: false, bookmarked: false, followed: true, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🎧', visualTag: 'ON REPEAT'
+      },
+      {
+        id: 'v12', author: 'Gilang Koleksi', handle: '@gilangkoleksi', verified: false,
+        avatarBg: 'from-teal-500 to-emerald-600', initials: 'GK',
+        caption: 'Mengumpulkan struk belanja & tiket bioskop di dalam dompet sampai tebal gak jelas 🧾😅 #tabiatunik',
+        category: 'Tabiat Unik', audio: 'Funny Everyday Beat',
+        gradient: 'linear-gradient(135deg, #134e4a, #0d9488, #5eead4)',
+        likes: 22700, liked: false, bookmarked: false, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🧾', visualTag: 'KOLEKSI STRUK'
+      },
+      {
+        id: 'v13', author: 'Rere Tanam', handle: '@reretanam', verified: true,
+        avatarBg: 'from-lime-500 to-green-600', initials: 'RT',
+        caption: 'Ngajak ngobrol tanaman hias di balkon tiap pagi biar daunnya makin glowing 🌱💚 #gayahidup #hobi',
+        category: 'Gaya Hidup', audio: 'Morning Birds Chill',
+        gradient: 'linear-gradient(135deg, #14532d, #16a34a, #a3e635)',
+        likes: 19600, liked: false, bookmarked: false, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🌱', visualTag: 'PLANT PARENT'
+      },
+      {
+        id: 'v14', author: 'Andi Pratama', handle: '@andikreator', verified: true,
+        avatarBg: 'from-[#FE2C55] to-[#FF8A00]', initials: 'AK',
+        caption: 'Menekan gelembung bubble wrap sisa paket satu per satu sebelum dibuang 📦🫧 #asmr #tabiatunik',
+        category: 'Hobi & ASMR', audio: 'Pop Bubble Wrap ASMR',
+        gradient: 'linear-gradient(135deg, #1e3a8a, #2563eb, #22d3ee)',
+        likes: 38900, liked: true, bookmarked: true, followed: true, isLive: false, isMine: true,
+        comments: [],
+        visualEmoji: '🫧', visualTag: 'BUBBLE WRAP'
+      },
+      {
+        id: 'v15', author: 'Vina Nonton', handle: '@vinanonton', verified: false,
+        avatarBg: 'from-amber-500 to-red-500', initials: 'VN',
+        caption: 'Nonton film sambil makan camilan, tapi pas filmnya baru mulai 5 menit camilannya udah habis 🍿😂 #komedi',
+        category: 'Komedi', audio: 'Cinema Laugh Track',
+        gradient: 'linear-gradient(135deg, #78350f, #b91c1c, #f59e0b)',
+        likes: 61500, liked: false, bookmarked: false, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🍿', visualTag: 'SNACK HABIS'
+      },
+      {
+        id: 'v16', author: 'Arena Debat', handle: '@ruangdebat', verified: true,
+        avatarBg: 'from-red-600 to-orange-500', initials: 'RD',
+        caption: 'LIVE: Apakah AI akan menggantikan pekerjaan kreatif di 5 tahun ke depan? Adu argumen sehat di sini! ⚖️🔥 #ruangdebat #live',
+        category: 'Ruang Debat', audio: 'Debate Room LIVE',
+        gradient: 'linear-gradient(135deg, #7f1d1d, #dc2626, #f97316)',
+        likes: 31200, liked: false, bookmarked: false, followed: true, isLive: true, isMine: false,
+        comments: [],
+        visualEmoji: '⚖️', visualTag: 'RUANG DEBAT'
+      },
+      {
+        id: 'v17', author: 'Mimbar Muda', handle: '@ruangorasi', verified: true,
+        avatarBg: 'from-blue-600 to-cyan-500', initials: 'RO',
+        caption: 'Orasi singkat 60 detik: Mengapa literasi digital adalah kunci generasi emas Indonesia 🎙️🇮🇩 #ruangorasi',
+        category: 'Ruang Orasi', audio: 'Orasi Semangat - @ruangorasi',
+        gradient: 'linear-gradient(135deg, #1e3a8a, #2563eb, #06b6d4)',
+        likes: 19800, liked: false, bookmarked: true, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🎙️', visualTag: 'RUANG ORASI'
+      },
+      {
+        id: 'v18', author: 'Forum Kita', handle: '@ruangdiskusi', verified: true,
+        avatarBg: 'from-emerald-600 to-teal-500', initials: 'RK',
+        caption: 'Diskusi santai malam ini: Gimana cara atur waktu antara kerja, belajar, dan istirahat biar gak burnout? 💬🌿 #ruangdiskusi',
+        category: 'Ruang Diskusi', audio: 'Chill Talk Ambient',
+        gradient: 'linear-gradient(135deg, #064e3b, #0d9488, #2dd4bf)',
+        likes: 24500, liked: true, bookmarked: false, followed: true, isLive: true, isMine: false,
+        comments: [],
+        visualEmoji: '💬', visualTag: 'RUANG DISKUSI'
+      },
+      {
+        id: 'v19', author: 'Squad Mabar', handle: '@ruanggame', verified: true,
+        avatarBg: 'from-violet-600 to-fuchsia-500', initials: 'RG',
+        caption: 'LIVE: Turnamen mabar akhir pekan! Join room sekarang dan rebut hadiah saldo Rp 🚀🎮 #ruanggame #gaming',
+        category: 'Ruang Game', audio: 'Esports Arena Beat',
+        gradient: 'linear-gradient(135deg, #4c1d95, #9333ea, #ec4899)',
+        likes: 58400, liked: true, bookmarked: true, followed: true, isLive: true, isMine: false,
+        comments: [],
+        visualEmoji: '🎮', visualTag: 'RUANG GAME'
+      },
+      {
+        id: 'v20', author: 'Kajian Sejuk', handle: '@ruangceramah', verified: true,
+        avatarBg: 'from-amber-600 to-yellow-500', initials: 'RC',
+        caption: 'Tausiyah singkat 1 menit: Menjaga lisan dan ketenangan hati di era media sosial 🕌✨ #ruangceramah #islam',
+        category: 'Ruang Ceramah', subCategory: 'Islam', audio: 'Kajian Tenang - @ruangceramah',
+        gradient: 'linear-gradient(135deg, #14532d, #15803d, #eab308)',
+        likes: 47900, liked: true, bookmarked: true, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🕌', visualTag: 'CERAMAH ISLAM'
+      },
+      {
+        id: 'v21', author: 'Renungan Kasih', handle: '@renungankristen', verified: true,
+        avatarBg: 'from-sky-500 to-indigo-600', initials: 'RK',
+        caption: 'Renungan harian Kristen Protestan: Mengasihi sesama tanpa syarat di tengah kesibukan ✝️🙏 #ruangceramah #kristen',
+        category: 'Ruang Ceramah', subCategory: 'Kristen Protestan', audio: 'Piano Rohani Tenang',
+        gradient: 'linear-gradient(135deg, #0c4a6e, #2563eb, #60a5fa)',
+        likes: 21400, liked: false, bookmarked: false, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '✝️', visualTag: 'KRISTEN PROTESTAN'
+      },
+      {
+        id: 'v22', author: 'Homili Pagi', handle: '@homilkatolik', verified: true,
+        avatarBg: 'from-indigo-500 to-blue-700', initials: 'HK',
+        caption: 'Refleksi Katolik: Menemukan damai dalam doa sederhana dan pelayanan bagi yang membutuhkan ⛪🕊️ #ruangceramah #katolik',
+        category: 'Ruang Ceramah', subCategory: 'Katolik', audio: 'Choral Damai - @homilkatolik',
+        gradient: 'linear-gradient(135deg, #1e1b4b, #3730a3, #818cf8)',
+        likes: 18900, liked: false, bookmarked: false, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '⛪', visualTag: 'KATOLIK'
+      },
+      {
+        id: 'v23', author: 'Dharma Wacana', handle: '@dharmawacana', verified: true,
+        avatarBg: 'from-orange-500 to-amber-500', initials: 'DW',
+        caption: 'Ajaran Hindu: Makna Tri Hita Karana dalam menjaga harmoni dengan Tuhan, sesama, dan alam 🕉️🌺 #ruangceramah #hindu',
+        category: 'Ruang Ceramah', subCategory: 'Hindu', audio: 'Seruling Bali Damai',
+        gradient: 'linear-gradient(135deg, #7c2d12, #ea580c, #fbbf24)',
+        likes: 23700, liked: false, bookmarked: true, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🕉️', visualTag: 'HINDU'
+      },
+      {
+        id: 'v24', author: 'Dhamma Santai', handle: '@dhammasantai', verified: true,
+        avatarBg: 'from-yellow-500 to-orange-400', initials: 'DS',
+        caption: 'Dhamma singkat Buddha: Melatih mindfulness dan melepas kemelekatan agar batin selalu jernih ☸️🪷 #ruangceramah #buddha',
+        category: 'Ruang Ceramah', subCategory: 'Buddha', audio: 'Singing Bowl Meditasi',
+        gradient: 'linear-gradient(135deg, #713f12, #ca8a04, #fde047)',
+        likes: 26800, liked: true, bookmarked: false, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '☸️', visualTag: 'BUDDHA'
+      },
+      {
+        id: 'v25', author: 'Pesan Kebajikan', handle: '@konghucukita', verified: true,
+        avatarBg: 'from-red-600 to-amber-500', initials: 'PK',
+        caption: 'Renungan Konghucu: Menjalankan nilai Ren (Cinta Kasih) dan Xiao (Baktti) dalam kehidupan keluarga 🏮✨ #ruangceramah #konghucu',
+        category: 'Ruang Ceramah', subCategory: 'Konghucu', audio: 'Guzheng Klasik Tenang',
+        gradient: 'linear-gradient(135deg, #7f1d1d, #dc2626, #f59e0b)',
+        likes: 16500, liked: false, bookmarked: false, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🏮', visualTag: 'KONGHUCU'
+      },
+      {
+        id: 'v26', author: 'Laras Batin', handle: '@spiritualnusantara', verified: true,
+        avatarBg: 'from-emerald-600 to-cyan-500', initials: 'LB',
+        caption: 'Kepercayaan & Spiritual Nusantara: Olah rasa, syukur alam, dan kebijaksanaan leluhur untuk ketenangan jiwa 🌿🕯️ #ruangceramah #spiritual',
+        category: 'Ruang Ceramah', subCategory: 'Kepercayaan & Spiritual', audio: 'Gamelan Ambien Hutan',
+        gradient: 'linear-gradient(135deg, #064e3b, #0f766e, #34d399)',
+        likes: 29400, liked: true, bookmarked: true, followed: false, isLive: false, isMine: false,
+        comments: [],
+        visualEmoji: '🌿', visualTag: 'KEPERCAYAAN & SPIRITUAL'
+      },
+    ];
+
+    function formatNum(num) {
+      if (num >= 1000000) return (num / 1000000).toFixed(1).replace(/\.0$/, '') + 'M';
+      if (num >= 1000) return (num / 1000).toFixed(1).replace(/\.0$/, '') + 'K';
+      return String(num);
+    }
+
+    // ==========================================
+    // PROFILE VIEW & PENGATURAN AKUN LENGKAP
+    // ==========================================
+    const earningsConfig = {
+      followers: 48200,
+      likes: 1200000,
+      liveHours: 47.5,
+      giftUsd: 348.10,
+      followPerDollar: 1000,
+      likePerDollar: 20000,
+      liveHoursPerDollar: 5,
+      usdToIdr: 16000,
+    };
+
+    function formatIdr(val) {
+      return 'Rp' + Math.round(val).toLocaleString('id-ID');
+    }
+
+    function updateEarningsUI() {
+      const rate = earningsConfig.usdToIdr;
+      const followIdr = (earningsConfig.followers / earningsConfig.followPerDollar) * rate;
+      const likeIdr = (earningsConfig.likes / earningsConfig.likePerDollar) * rate;
+      const liveIdr = (earningsConfig.liveHours / earningsConfig.liveHoursPerDollar) * rate;
+      const giftIdr = earningsConfig.giftUsd * rate;
+      const totalIdr = followIdr + likeIdr + liveIdr + giftIdr;
+
+      const elFollow = document.getElementById('earnFollowIdr');
+      const elLike = document.getElementById('earnLikeIdr');
+      const elLive = document.getElementById('earnLiveIdr');
+      const elGift = document.getElementById('earnGiftIdr');
+      const elTotal = document.getElementById('totalEarningsIdr');
+
+      if (elFollow) elFollow.textContent = formatIdr(followIdr);
+      if (elLike) elLike.textContent = formatIdr(likeIdr);
+      if (elLive) elLive.textContent = formatIdr(liveIdr);
+      if (elGift) elGift.textContent = formatIdr(giftIdr);
+      if (elTotal) elTotal.textContent = formatIdr(totalIdr);
+    }
+
+    function withdrawEarnings() {
+      const rate = earningsConfig.usdToIdr;
+      const totalIdr =
+        ((earningsConfig.followers / earningsConfig.followPerDollar) +
+        (earningsConfig.likes / earningsConfig.likePerDollar) +
+        (earningsConfig.liveHours / earningsConfig.liveHoursPerDollar) +
+        earningsConfig.giftUsd) * rate;
+      showToast(`Permintaan tarik saldo ${formatIdr(totalIdr)} berhasil dikirim!`);
+    }
+
+    function updateEarningsUI() {
+      const followUsd = earningsConfig.followers / earningsConfig.followPerDollar;
+      const likeUsd = earningsConfig.likes / earningsConfig.likePerDollar;
+      const liveUsd = earningsConfig.liveHours / earningsConfig.liveHoursPerDollar;
+      const totalUsd = followUsd + likeUsd + liveUsd + earningsConfig.giftUsd;
+
+      const elFollow = document.getElementById('earnFollowUsd');
+      const elLike = document.getElementById('earnLikeUsd');
+      const elLive = document.getElementById('earnLiveUsd');
+      const elGift = document.getElementById('earnGiftUsd');
+      const elTotal = document.getElementById('totalEarningsUsd');
+
+      if (elFollow) elFollow.textContent = formatUsd(followUsd);
+      if (elLike) elLike.textContent = formatUsd(likeUsd);
+      if (elLive) elLive.textContent = formatUsd(liveUsd);
+      if (elGift) elGift.textContent = formatUsd(earningsConfig.giftUsd);
+      if (elTotal) elTotal.textContent = formatUsd(totalUsd);
+    }
+
+    function withdrawEarnings() {
+      const totalUsd =
+        earningsConfig.followers / earningsConfig.followPerDollar +
+        earningsConfig.likes / earningsConfig.likePerDollar +
+        earningsConfig.liveHours / earningsConfig.liveHoursPerDollar +
+        earningsConfig.giftUsd;
+      showToast(`Permintaan tarik saldo ${formatUsd(totalUsd)} berhasil dikirim!`);
+    }
+
+    const userProfile = {
+      name: 'Andi Pratama',
+      handle: '@andikreator',
+      bio: 'Andi Pratama • Kreator UI/UX & Video Pendek Indonesia 🇮🇩',
+      link: 'klipkita.app/@andikreator',
+      email: 'andi.pratama@klipkita.app',
+      phone: '+62 812-3456-7890',
+      settings: {
+        privateAccount: false,
+        allowComments: true,
+        activityStatus: true,
+        notifLikes: true,
+        notifComments: true,
+        notifFollowers: true,
+        notifLive: false,
+        autoPlay: true,
+        language: 'Bahasa Indonesia',
+      }
+    };
+
+    function switchProfileTab(tab) {
+      currentProfileTab = tab;
+      const tabs = {
+        my: document.getElementById('tabMyVideos'),
+        liked: document.getElementById('tabLikedVideos'),
+        saved: document.getElementById('tabSavedVideos'),
+        account: document.getElementById('tabAccountSettings'),
+      };
+      Object.entries(tabs).forEach(([key, el]) => {
+        if (!el) return;
+        const active = key === tab;
+        el.className = active
+          ? 'pb-3 text-sm font-bold border-b-2 border-[#FE2C55] text-[#FE2C55] whitespace-nowrap'
+          : 'pb-3 text-sm font-bold border-b-2 border-transparent text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white whitespace-nowrap';
+      });
+      renderProfile();
+    }
+
+    function renderProfile() {
+      updateEarningsUI();
+      const grid = document.getElementById('profileGrid');
+      const settingsBox = document.getElementById('profileSettingsContainer');
+
+      if (currentProfileTab === 'account') {
+        grid.classList.add('hidden');
+        settingsBox.classList.remove('hidden');
+        renderAccountSettings();
+        return;
+      }
+
+      grid.classList.remove('hidden');
+      settingsBox.classList.add('hidden');
+
+      let list = [];
+      if (currentProfileTab === 'my') list = videos.filter(v => v.isMine);
+      else if (currentProfileTab === 'liked') list = videos.filter(v => v.liked);
+      else if (currentProfileTab === 'saved') list = videos.filter(v => v.bookmarked);
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="col-span-full py-12 text-center text-gray-500 text-sm">Belum ada video di tab ini.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(v => `
+        <div onclick="openVideoFromCard('${v.id}')" class="cursor-pointer relative aspect-[3/4] rounded-xl overflow-hidden shadow group" style="background:${v.gradient}">
+          <div class="absolute inset-0 flex items-center justify-center text-5xl group-hover:scale-110 transition">${v.visualEmoji}</div>
+          <div class="absolute bottom-2 left-2 text-white text-xs font-bold drop-shadow">❤️ ${formatNum(v.likes)}</div>
+        </div>
+      `).join('');
+    }
+
+    function renderSettingToggle(key, label, desc) {
+      const checked = userProfile.settings[key];
+      return `
+        <div class="flex items-center justify-between gap-4 py-3 border-b border-gray-100 dark:border-white/5 last:border-b-0">
+          <div>
+            <p class="text-sm font-semibold text-gray-900 dark:text-white">${label}</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">${desc}</p>
+          </div>
+          <button type="button" onclick="toggleUserSetting('${key}')" class="w-11 h-6 rounded-full transition-colors p-0.5 flex-shrink-0 ${checked ? 'bg-[#FE2C55]' : 'bg-gray-300 dark:bg-zinc-700'}">
+            <span class="block w-5 h-5 rounded-full bg-white shadow transform transition-transform ${checked ? 'translate-x-5' : 'translate-x-0'}"></span>
+          </button>
+        </div>
+      `;
+    }
+
+    function toggleUserSetting(key) {
+      userProfile.settings[key] = !userProfile.settings[key];
+      renderAccountSettings();
+      showToast('Pengaturan disimpan!');
+    }
+
+    function saveProfileInfo(e) {
+      e.preventDefault();
+      userProfile.name = document.getElementById('editName').value.trim() || userProfile.name;
+      userProfile.handle = document.getElementById('editHandle').value.trim() || userProfile.handle;
+      userProfile.bio = document.getElementById('editBio').value.trim();
+      userProfile.link = document.getElementById('editLink').value.trim();
+      document.getElementById('profileDisplayHandle').textContent = userProfile.handle;
+      document.getElementById('profileDisplayBio').textContent = userProfile.bio;
+      document.getElementById('profileDisplayLink').textContent = userProfile.link;
+      showToast('Profil berhasil diperbarui! ✨');
+    }
+
+    function renderAccountSettings() {
+      const box = document.getElementById('profileSettingsContainer');
+      box.innerHTML = `
+        <!-- Edit Profil -->
+        <form onsubmit="saveProfileInfo(event)" class="bg-white dark:bg-[#18181B] rounded-2xl p-5 border border-gray-200 dark:border-white/10 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-extrabold">Edit Profil</h3>
+            <button type="submit" class="px-4 py-1.5 rounded-lg bg-[#FE2C55] hover:bg-[#e5234a] text-white text-xs font-bold transition">Simpan Perubahan</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Nama Tampilan</label>
+              <input id="editName" type="text" value="${userProfile.name}" class="w-full h-10 px-3 rounded-xl bg-gray-100 dark:bg-[#26262B] text-sm outline-none focus:ring-2 focus:ring-[#FE2C55]/50" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Username</label>
+              <input id="editHandle" type="text" value="${userProfile.handle}" class="w-full h-10 px-3 rounded-xl bg-gray-100 dark:bg-[#26262B] text-sm outline-none focus:ring-2 focus:ring-[#FE2C55]/50" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Bio</label>
+            <textarea id="editBio" rows="2" class="w-full p-3 rounded-xl bg-gray-100 dark:bg-[#26262B] text-sm outline-none focus:ring-2 focus:ring-[#FE2C55]/50">${userProfile.bio}</textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400 mb-1">Tautan Website / Sosial</label>
+            <input id="editLink" type="text" value="${userProfile.link}" class="w-full h-10 px-3 rounded-xl bg-gray-100 dark:bg-[#26262B] text-sm outline-none focus:ring-2 focus:ring-[#FE2C55]/50" />
+          </div>
+        </form>
+
+        <!-- Informasi Akun & Privasi -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white dark:bg-[#18181B] rounded-2xl p-5 border border-gray-200 dark:border-white/10">
+            <h3 class="text-base font-extrabold mb-3">Informasi Akun</h3>
+            <div class="space-y-3 text-sm">
+              <div class="flex items-center justify-between py-2 border-b border-gray-100 dark:border-white/5">
+                <span class="text-gray-500 dark:text-gray-400">Email</span>
+                <span class="font-semibold">${userProfile.email}</span>
+              </div>
+              <div class="flex items-center justify-between py-2 border-b border-gray-100 dark:border-white/5">
+                <span class="text-gray-500 dark:text-gray-400">Nomor Telepon</span>
+                <span class="font-semibold">${userProfile.phone}</span>
+              </div>
+              <div class="flex items-center justify-between py-2">
+                <span class="text-gray-500 dark:text-gray-400">Kata Sandi</span>
+                <button type="button" onclick="showToast('Tautan ubah kata sandi dikirim ke email!')" class="text-xs font-bold text-[#0077FF] dark:text-[#38BDF8] hover:underline">Ubah Sandi</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-[#18181B] rounded-2xl p-5 border border-gray-200 dark:border-white/10">
+            <h3 class="text-base font-extrabold mb-2">Privasi & Keamanan</h3>
+            ${renderSettingToggle('privateAccount', 'Akun Privat', 'Hanya pengikut yang disetujui dapat melihat videomu')}
+            ${renderSettingToggle('allowComments', 'Izinkan Komentar', 'Pengguna lain dapat berkomentar di video kamu')}
+            ${renderSettingToggle('activityStatus', 'Status Aktivitas', 'Tampilkan kapan kamu terakhir aktif')}
+          </div>
+        </div>
+
+        <!-- Notifikasi & Preferensi -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-white dark:bg-[#18181B] rounded-2xl p-5 border border-gray-200 dark:border-white/10">
+            <h3 class="text-base font-extrabold mb-2">Notifikasi</h3>
+            ${renderSettingToggle('notifLikes', 'Suka', 'Notifikasi saat seseorang menyukai videomu')}
+            ${renderSettingToggle('notifComments', 'Komentar', 'Notifikasi saat ada komentar baru')}
+            ${renderSettingToggle('notifFollowers', 'Pengikut Baru', 'Notifikasi saat ada yang mulai mengikutimu')}
+            ${renderSettingToggle('notifLive', 'Siaran LIVE', 'Ingatkan saat kreator favorit mulai LIVE')}
+          </div>
+
+          <div class="bg-white dark:bg-[#18181B] rounded-2xl p-5 border border-gray-200 dark:border-white/10 flex flex-col justify-between">
+            <div>
+              <h3 class="text-base font-extrabold mb-2">Preferensi Aplikasi</h3>
+              ${renderSettingToggle('autoPlay', 'Putar Otomatis Feed', 'Video langsung diputar saat digulir')}
+              <div class="flex items-center justify-between gap-4 py-3 border-b border-gray-100 dark:border-white/5">
+                <div>
+                  <p class="text-sm font-semibold">Tema Tampilan</p>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Beralih antara mode gelap dan terang</p>
+                </div>
+                <button type="button" onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg bg-gray-100 dark:bg-[#26262B] text-xs font-bold hover:opacity-80 transition">Ganti Tema</button>
+              </div>
+              <div class="flex items-center justify-between gap-4 py-3">
+                <div>
+                  <p class="text-sm font-semibold">Bahasa</p>
+                  <p class="text-xs text-gray-500 dark:text-gray-400">Pilih bahasa antarmuka KlipKita</p>
+                </div>
+                <select onchange="userProfile.settings.language = this.value; showToast('Bahasa diubah ke ' + this.value)" class="h-9 px-3 rounded-lg bg-gray-100 dark:bg-[#26262B] text-xs font-semibold outline-none">
+                  <option ${userProfile.settings.language === 'Bahasa Indonesia' ? 'selected' : ''}>Bahasa Indonesia</option>
+                  <option ${userProfile.settings.language === 'English' ? 'selected' : ''}>English</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-4 mt-2 border-t border-gray-100 dark:border-white/10">
+              <button type="button" onclick="showToast('Cache aplikasi berhasil dibersihkan (24 MB)')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-100 dark:bg-[#26262B] hover:opacity-80 transition">Bersihkan Cache</button>
+              <button type="button" onclick="showToast('Anda keluar dari sesi simulasi.')" class="px-4 py-2 rounded-xl text-xs font-bold text-red-500 bg-red-500/10 hover:bg-red-500 hover:text-white transition">Keluar Akun</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Highlight Hashtag
+    function formatCaption(text) {
+      return text.replace(/(#[a-zA-Z0-9_]+)/g, `<button onclick="event.stopPropagation(); applyHashtag('$1')" class="font-bold hover:underline text-[#25F4EE]">$1</button>`);
+    }
+
+    function applyHashtag(tag) {
+      document.getElementById('searchInput').value = tag;
+      searchQuery = tag.toLowerCase();
+      document.getElementById('searchClearBtn').classList.remove('hidden');
+      renderCurrentView();
+      showToast(`Menampilkan hasil untuk ${tag}`);
+    }
+
+    // ==========================================
+    // RENDER SIDEBAR SUGGESTED ACCOUNTS
+    // ==========================================
+    function renderSuggestedAccounts() {
+      const container = document.getElementById('suggestedAccountsList');
+      container.innerHTML = suggestedAccounts.map(acc => `
+        <div class="suggested-item flex items-center gap-2.5 p-2 rounded-xl hover:bg-gray-100 dark:hover:bg-white/5 transition">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br ${acc.avatarBg} flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0">
+            ${acc.initials}
+          </div>
+          <div class="suggested-meta min-w-0 flex-1">
+            <div class="flex items-center gap-1">
+              <span class="text-xs font-bold truncate">${acc.handle}</span>
+              ${acc.verified ? '<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#20D5EC] text-white text-[9px] flex-shrink-0">✓</span>' : ''}
+            </div>
+            <p class="text-[11px] text-gray-500 dark:text-gray-400 truncate">${acc.name}</p>
+          </div>
+          <button onclick="toggleSuggestedFollow('${acc.id}')" class="suggested-follow-btn text-[11px] font-semibold px-2.5 py-1 rounded-md transition ${acc.followed ? 'bg-gray-200 dark:bg-white/10 text-gray-700 dark:text-gray-300' : 'text-[#FE2C55] bg-[#FE2C55]/10 hover:bg-[#FE2C55] hover:text-white'}">
+            ${acc.followed ? 'Mengikuti' : 'Ikuti'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function toggleSuggestedFollow(id) {
+      const acc = suggestedAccounts.find(a => a.id === id);
+      if (!acc) return;
+      acc.followed = !acc.followed;
+      renderSuggestedAccounts();
+      showToast(acc.followed ? `Mulai mengikuti ${acc.handle}` : `Berhenti mengikuti ${acc.handle}`);
+    }
+
+    // ==========================================
+    // RENDER VIDEO FEED
+    // ==========================================
+    function getFilteredVideos() {
+      let list = [...videos];
+      if (currentView === 'following') {
+        list = list.filter(v => v.followed);
+      } else if (currentView === 'live') {
+        list = list.filter(v => v.isLive);
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        list = list.filter(v =>
+          v.caption.toLowerCase().includes(q) ||
+          v.handle.toLowerCase().includes(q) ||
+          v.author.toLowerCase().includes(q) ||
+          v.category.toLowerCase().includes(q)
+        );
+      }
+      return list;
+    }
+
+    function renderFeed() {
+      const container = document.getElementById('videoFeedContainer');
+      const list = getFilteredVideos();
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center p-6">
+            <div class="text-5xl mb-3">🎬</div>
+            <h3 class="text-lg font-bold mb-1">Belum ada video ditemukan</h3>
+            <p class="text-sm text-gray-500 dark:text-gray-400 mb-4">Coba kata kunci lain atau jelajahi tab Untuk Anda.</p>
+            <button onclick="resetAndGoForYou()" class="px-4 py-2 rounded-full bg-[#FE2C55] text-white text-sm font-semibold">Kembali ke Untuk Anda</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map((v, idx) => `
+        <article class="video-slide flex items-center justify-center py-2 sm:py-3" data-video-id="${v.id}">
+          <div class="relative w-full h-full sm:w-auto sm:h-full max-w-[430px] aspect-[9/16] rounded-3xl overflow-hidden shadow-2xl shadow-blue-950/30 ring-1 ring-white/20 bg-black select-none group">
+            
+            <!-- Animated Video Visual Canvas -->
+            <div class="video-surface animated-bg absolute inset-0 flex flex-col items-center justify-center cursor-pointer"
+                 style="background: ${v.gradient};"
+                 onclick="togglePlayPause(this, '${v.id}')"
+                 ondblclick="handleDoubleTapLike(event, '${v.id}', this)">
+              
+              <!-- Decorative Ambient Orbs -->
+              <div class="w-48 h-48 rounded-full bg-white/15 blur-2xl absolute -top-10 -left-10"></div>
+              <div class="w-56 h-56 rounded-full bg-black/20 blur-2xl absolute bottom-10 -right-10"></div>
+
+              <!-- Live Badge -->
+              ${v.isLive ? `<button onclick="event.stopPropagation(); openLiveRoom('${v.id}')" class="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[11px] font-extrabold tracking-wide shadow-lg z-20 transition"><span class="live-dot w-2 h-2 rounded-full bg-white"></span>LIVE • Masuk Room</button>` : ''}
+
+              <!-- Top Right Mute Button -->
+              <button onclick="event.stopPropagation(); toggleMute()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm text-white flex items-center justify-center transition z-20" title="${isMuted ? 'Nyalakan Suara' : 'Bisukan'}">
+                ${isMuted
+                  ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/></svg>'
+                  : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>'}
+              </button>
+
+              <!-- Center Visual Artwork & Equalizer -->
+              <div class="relative z-10 flex flex-col items-center pointer-events-none">
+                <div class="text-7xl drop-shadow-2xl mb-4 transform group-hover:scale-105 transition">${v.visualEmoji}</div>
+                <span class="px-3 py-1 rounded-full bg-black/30 backdrop-blur-md text-white/90 text-[11px] font-bold tracking-widest mb-4 border border-white/15">${v.visualTag}</span>
+                <div class="flex items-end gap-1.5 h-10">
+                  <span class="eq-bar w-1.5 rounded-full bg-white/90" style="--dur:0.65s"></span>
+                  <span class="eq-bar w-1.5 rounded-full bg-white/80" style="--dur:0.9s"></span>
+                  <span class="eq-bar w-1.5 rounded-full bg-[#25F4EE]" style="--dur:0.55s"></span>
+                  <span class="eq-bar w-1.5 rounded-full bg-white/90" style="--dur:0.8s"></span>
+                  <span class="eq-bar w-1.5 rounded-full bg-[#FE2C55]" style="--dur:0.7s"></span>
+                </div>
+              </div>
+
+              <!-- Pause Indicator Icon -->
+              <div class="pause-indicator hidden absolute inset-0 bg-black/25 items-center justify-center pointer-events-none z-10">
+                <div class="w-16 h-16 rounded-full bg-black/55 backdrop-blur-md flex items-center justify-center text-white">
+                  <svg class="w-8 h-8 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Dark Bottom Gradient Scrim -->
+            <div class="absolute inset-x-0 bottom-0 h-56 bg-gradient-to-t from-black/85 via-black/40 to-transparent pointer-events-none"></div>
+
+            <!-- Bottom-Left Video Info (Modern Floating Glass Card) -->
+            <div class="absolute bottom-4 left-3 right-[68px] z-20 text-white pointer-events-auto p-3 rounded-2xl bg-black/35 backdrop-blur-md border border-white/15 shadow-lg">
+              <div class="flex items-center gap-1.5 mb-1">
+                <span class="font-bold text-[14px] hover:underline cursor-pointer">${v.handle}</span>
+                ${v.verified ? '<span class="inline-flex items-center justify-center w-3.5 h-3.5 rounded-full bg-[#20D5EC] text-white text-[9px]">✓</span>' : ''}
+                <span class="ml-auto text-[10px] px-2 py-0.5 rounded-full bg-white/15 font-semibold">${v.category}</span>
+              </div>
+              <p class="text-[12.5px] leading-snug text-white/95 mb-2 line-clamp-2">${formatCaption(v.caption)}</p>
+              <div class="flex items-center gap-2 text-[11px] text-white/85 overflow-hidden">
+                <svg class="w-3.5 h-3.5 flex-shrink-0 text-[#38BDF8]" fill="currentColor" viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1014 17V7h4V3h-6z"/></svg>
+                <div class="overflow-hidden whitespace-nowrap w-full">
+                  <div class="marquee-track">
+                    <span class="mr-8">${v.audio}</span>
+                    <span class="mr-8">${v.audio}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom-Right Action Bar (Floating Glass Pill Dock) -->
+            <div class="absolute bottom-4 right-2 z-20 flex flex-col items-center gap-3 p-1.5 py-2.5 rounded-full bg-black/30 backdrop-blur-md border border-white/15 shadow-xl">
+              <!-- Avatar + Follow Plus -->
+              <div class="relative mb-1">
+                <div class="w-11 h-11 rounded-full bg-gradient-to-br ${v.avatarBg} ring-2 ring-white flex items-center justify-center text-white text-xs font-extrabold shadow-lg">
+                  ${v.initials}
+                </div>
+                <button onclick="event.stopPropagation(); toggleFollowVideo('${v.id}')" class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-5 h-5 rounded-full flex items-center justify-center text-white text-xs font-bold shadow transition ${v.followed ? 'bg-white text-[#FE2C55]' : 'bg-[#FE2C55]'}">
+                  ${v.followed ? '✓' : '+'}
+                </button>
+              </div>
+
+              <!-- Like Button -->
+              <button onclick="event.stopPropagation(); toggleLike('${v.id}', this)" class="relative flex flex-col items-center gap-0.5 text-white group/btn">
+                <div class="w-10 h-10 rounded-full bg-black/25 backdrop-blur-sm flex items-center justify-center transition group-hover/btn:bg-black/45">
+                  <svg class="like-icon w-6 h-6 transition ${v.liked ? 'text-[#FE2C55] fill-current' : 'text-white fill-none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.3 6.3a4.5 4.5 0 016.4 0L12 7.6l1.3-1.3a4.5 4.5 0 016.4 6.4L12 20.4l-7.7-7.7a4.5 4.5 0 010-6.4z"/>
+                  </svg>
+                </div>
+                <span class="like-count text-[11px] font-bold drop-shadow">${formatNum(v.likes)}</span>
+              </button>
+
+              <!-- Comment Button -->
+              <button onclick="event.stopPropagation(); openComments('${v.id}')" class="flex flex-col items-center gap-0.5 text-white">
+                <div class="w-10 h-10 rounded-full bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-black/45 transition">
+                  <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v12a2 2 0 002 2h4l4 4 4-4h4a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
+                </div>
+                <span class="comment-count-${v.id} text-[11px] font-bold drop-shadow">${v.comments.length}</span>
+              </button>
+
+              <!-- Bookmark Button -->
+              <button onclick="event.stopPropagation(); toggleBookmark('${v.id}')" class="flex flex-col items-center gap-0.5 text-white">
+                <div class="w-10 h-10 rounded-full bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-black/45 transition">
+                  <svg class="w-5 h-5 ${v.bookmarked ? 'text-amber-400 fill-current' : 'text-white fill-none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                  </svg>
+                </div>
+                <span class="text-[10px] font-semibold drop-shadow">Simpan</span>
+              </button>
+
+              <!-- Share Button -->
+              <button onclick="event.stopPropagation(); shareVideo('${v.handle}')" class="flex flex-col items-center gap-0.5 text-white">
+                <div class="w-10 h-10 rounded-full bg-black/25 backdrop-blur-sm flex items-center justify-center hover:bg-black/45 transition">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 8l5 4-5 4M20 12H9a4 4 0 00-4 4v2"/>
+                  </svg>
+                </div>
+                <span class="text-[10px] font-semibold drop-shadow">Bagi</span>
+              </button>
+
+              <!-- Spinning Vinyl Disc -->
+              <div class="vinyl-disc vinyl-spin w-10 h-10 rounded-full bg-gradient-to-tr from-zinc-900 via-zinc-700 to-zinc-900 border-2 border-zinc-800 flex items-center justify-center shadow-lg mt-1">
+                <div class="w-4 h-4 rounded-full bg-gradient-to-br ${v.avatarBg} border border-white/40"></div>
+              </div>
+            </div>
+
+            <!-- Interactive Progress Bar -->
+            <div class="absolute bottom-0 left-0 right-0 h-1 bg-white/25 z-30">
+              <div class="h-full bg-[#FE2C55] w-1/3 rounded-r-full transition-all duration-300"></div>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Play/Pause
+    function togglePlayPause(surface, videoId) {
+      const paused = surface.classList.toggle('paused-anim');
+      const indicator = surface.querySelector('.pause-indicator');
+      const slide = surface.closest('.video-slide');
+      const vinyl = slide.querySelector('.vinyl-disc');
+      if (paused) {
+        indicator.classList.remove('hidden');
+        indicator.classList.add('flex');
+        if (vinyl) vinyl.classList.add('vinyl-paused');
+      } else {
+        indicator.classList.add('hidden');
+        indicator.classList.remove('flex');
+        if (vinyl) vinyl.classList.remove('vinyl-paused');
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      renderFeed();
+      showToast(isMuted ? 'Audio dibisukan' : 'Audio dinyalakan');
+    }
+
+    function toggleLike(id, btn) {
+      const v = videos.find(item => item.id === id);
+      if (!v) return;
+      v.liked = !v.liked;
+      v.likes += v.liked ? 1 : -1;
+
+      const icon = btn.querySelector('.like-icon');
+      const count = btn.querySelector('.like-count');
+      icon.classList.toggle('text-[#FE2C55]', v.liked);
+      icon.classList.toggle('fill-current', v.liked);
+      icon.classList.toggle('fill-none', !v.liked);
+      icon.classList.remove('animate-heart-pop');
+      void icon.offsetWidth;
+      icon.classList.add('animate-heart-pop');
+      count.textContent = formatNum(v.likes);
+
+      if (v.liked) {
+        spawnParticles(btn);
+      }
+    }
+
+    function handleDoubleTapLike(event, id, surface) {
+      const v = videos.find(item => item.id === id);
+      if (v && !v.liked) {
+        v.liked = true;
+        v.likes += 1;
+        renderFeed();
+      }
+      const rect = surface.getBoundingClientRect();
+      const heart = document.createElement('div');
+      heart.className = 'big-heart-overlay absolute pointer-events-none text-7xl z-30 drop-shadow-2xl';
+      heart.style.left = `${event.clientX - rect.left}px`;
+      heart.style.top = `${event.clientY - rect.top}px`;
+      heart.textContent = '❤️';
+      surface.appendChild(heart);
+      setTimeout(() => heart.remove(), 800);
+    }
+
+    function spawnParticles(target) {
+      const colors = ['#FE2C55', '#FF6B81', '#25F4EE', '#FDE047'];
+      for (let i = 0; i < 6; i++) {
+        const p = document.createElement('span');
+        const angle = (Math.PI * 2 * i) / 6;
+        const dist = 26 + Math.random() * 14;
+        p.className = 'heart-burst-particle w-2 h-2 rounded-full';
+        p.style.background = colors[i % colors.length];
+        p.style.left = '50%';
+        p.style.top = '35%';
+        p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        p.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        target.appendChild(p);
+        setTimeout(() => p.remove(), 650);
+      }
+    }
+
+    function toggleBookmark(id) {
+      const v = videos.find(item => item.id === id);
+      if (!v) return;
+      v.bookmarked = !v.bookmarked;
+      renderFeed();
+      showToast(v.bookmarked ? 'Video disimpan ke Favorit' : 'Dihapus dari Favorit');
+    }
+
+    function toggleFollowVideo(id) {
+      const v = videos.find(item => item.id === id);
+      if (!v) return;
+      v.followed = !v.followed;
+      renderFeed();
+      showToast(v.followed ? `Mengikuti ${v.handle}` : `Berhenti mengikuti ${v.handle}`);
+    }
+
+    function shareVideo(handle) {
+      const url = `https://klipkita.app/${handle}`;
+      const temp = document.createElement('input');
+      temp.value = url;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      temp.remove();
+      showToast(`Tautan video ${handle} berhasil disalin!`);
+    }
+
+    function scrollFeed(direction) {
+      const container = document.getElementById('videoFeedContainer');
+      const slideHeight = container.clientHeight;
+      container.scrollBy({ top: direction * slideHeight, behavior: 'smooth' });
+    }
+
+    // ==========================================
+    // COMMENTS DRAWER
+    // ==========================================
+    function openComments(videoId) {
+      activeCommentVideoId = videoId;
+      renderCommentsList();
+      document.getElementById('commentDrawerBackdrop').classList.remove('hidden');
+      document.getElementById('commentDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeComments() {
+      document.getElementById('commentDrawerBackdrop').classList.add('hidden');
+      document.getElementById('commentDrawer').classList.add('translate-x-full');
+    }
+
+    function renderCommentsList() {
+      const v = videos.find(item => item.id === activeCommentVideoId);
+      if (!v) return;
+      document.getElementById('commentCountTitle').textContent = v.comments.length;
+      const list = document.getElementById('commentsList');
+
+      if (v.comments.length === 0) {
+        list.innerHTML = `<p class="text-center text-sm text-gray-500 py-10">Belum ada komentar. Jadilah yang pertama berkomentar! 💬</p>`;
+        return;
+      }
+
+      list.innerHTML = v.comments.map(c => `
+        <div class="flex items-start gap-3">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-indigo-500 to-pink-500 flex items-center justify-center text-white text-[11px] font-bold flex-shrink-0">
+            ${c.user.replace('@','').slice(0,2).toUpperCase()}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold">${c.user}</span>
+              <span class="text-[11px] text-gray-400">${c.time}</span>
+            </div>
+            <p class="text-sm text-gray-700 dark:text-gray-200 mt-0.5">${c.text}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function submitComment(e) {
+      e.preventDefault();
+      const input = document.getElementById('commentInput');
+      const text = input.value.trim();
+      if (!text || !activeCommentVideoId) return;
+      const v = videos.find(item => item.id === activeCommentVideoId);
+      if (!v) return;
+      v.comments.unshift({ user: '@andikreator', text, time: 'Baru saja' });
+      input.value = '';
+      renderCommentsList();
+      document.querySelectorAll(`.comment-count-${v.id}`).forEach(el => el.textContent = v.comments.length);
+      showToast('Komentar terkirim!');
+    }
+
+    // ==========================================
+    // EXPLORE VIEW
+    // ==========================================
+    function renderExplore() {
+      const catEl = document.getElementById('exploreCategories');
+      catEl.innerHTML = categories.map(cat => `
+        <button onclick="setExploreCategory('${cat}')" class="px-4 py-1.5 rounded-full text-sm font-semibold whitespace-nowrap transition ${currentExploreCategory === cat ? 'bg-gray-900 text-white dark:bg-white dark:text-gray-900 shadow' : 'bg-white dark:bg-[#1E1E22] text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10'}">
+          ${cat}
+        </button>
+      `).join('');
+
+      let list = [...videos];
+      if (currentExploreCategory !== 'Semua') {
+        list = list.filter(v => v.category === currentExploreCategory);
+      }
+      const subEl = document.getElementById('ceramahSubCategories');
+      if (currentExploreCategory === 'Ruang Ceramah') {
+        subEl.classList.remove('hidden');
+        subEl.innerHTML = ceramahSubCategories.map(sub => `
+          <button onclick="setCeramahSub('${sub}')" class="px-3.5 py-1 rounded-full text-xs font-bold whitespace-nowrap transition ${currentCeramahSub === sub ? 'bg-[#0077FF] text-white shadow' : 'bg-white/80 dark:bg-white/5 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-white/10 hover:bg-blue-500/10'}">
+            ${sub}
+          </button>
+        `).join('');
+        if (currentCeramahSub !== 'Semua') {
+          list = list.filter(v => v.subCategory === currentCeramahSub);
+        }
+      } else {
+        subEl.classList.add('hidden');
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        list = list.filter(v => v.caption.toLowerCase().includes(q) || v.handle.toLowerCase().includes(q));
+      }
+
+      document.getElementById('exploreGrid').innerHTML = list.map(v => `
+        <div onclick="openVideoFromCard('${v.id}')" class="cursor-pointer group">
+          <div class="relative aspect-[3/4] rounded-xl overflow-hidden shadow-md mb-2" style="background:${v.gradient}">
+            <div class="absolute inset-0 flex items-center justify-center text-5xl transform group-hover:scale-110 transition">${v.visualEmoji}</div>
+            <div class="absolute inset-x-0 bottom-0 p-2.5 bg-gradient-to-t from-black/80 to-transparent text-white flex items-center justify-between text-xs font-bold">
+              <span>❤️ ${formatNum(v.likes)}</span>
+              <span class="px-1.5 py-0.5 rounded bg-black/40 text-[10px]">${v.category}</span>
+            </div>
+          </div>
+          <p class="text-xs font-semibold line-clamp-2 text-gray-800 dark:text-gray-200">${v.caption}</p>
+          <p class="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">${v.handle}</p>
+        </div>
+      `).join('');
+    }
+
+    function setExploreCategory(cat) {
+      currentExploreCategory = cat;
+      if (cat !== 'Ruang Ceramah') currentCeramahSub = 'Semua';
+      renderExplore();
+    }
+
+    function setCeramahSub(sub) {
+      currentCeramahSub = sub;
+      renderExplore();
+    }
+
+    function openVideoFromCard(id) {
+      switchView('foryou');
+      setTimeout(() => {
+        const target = document.querySelector(`[data-video-id="${id}"]`);
+        if (target) target.scrollIntoView({ behavior: 'smooth' });
+      }, 60);
+    }
+
+    // ==========================================
+    // UPLOAD MODAL
+    // ==========================================
+    function openUploadModal() {
+      document.getElementById('uploadModal').classList.remove('hidden');
+    }
+    function closeUploadModal() {
+      document.getElementById('uploadModal').classList.add('hidden');
+    }
+
+    document.querySelectorAll('.theme-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        document.querySelectorAll('.theme-dot').forEach(d => d.classList.remove('ring-2', 'ring-offset-2', 'ring-[#FE2C55]', 'dark:ring-offset-[#1C1C1F]'));
+        dot.classList.add('ring-2', 'ring-offset-2', 'ring-[#FE2C55]', 'dark:ring-offset-[#1C1C1F]');
+        selectedUploadGradient = dot.dataset.theme;
+      });
+    });
+
+    function handleUploadSubmit(e) {
+      e.preventDefault();
+      const caption = document.getElementById('uploadCaption').value.trim();
+      const category = document.getElementById('uploadCategory').value;
+      const audio = document.getElementById('uploadAudio').value.trim() || 'Suara asli - @andikreator';
+      if (!caption) return;
+
+      const newVideo = {
+        id: 'v' + Date.now(),
+        author: 'Andi Pratama',
+        handle: '@andikreator',
+        verified: true,
+        avatarBg: 'from-[#FE2C55] to-[#FF8A00]',
+        initials: 'AK',
+        caption,
+        category,
+        audio,
+        gradient: selectedUploadGradient,
+        likes: 1,
+        liked: false,
+        bookmarked: false,
+        followed: true,
+        isLive: false,
+        isMine: true,
+        comments: [],
+        visualEmoji: '✨',
+        visualTag: 'BARU DIUNGGAH',
+      };
+
+      videos.unshift(newVideo);
+      document.getElementById('uploadCaption').value = '';
+      closeUploadModal();
+      switchView('foryou');
+      document.getElementById('videoFeedContainer').scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Video berhasil diposting ke "Untuk Anda"! 🚀');
+    }
+
+    // ==========================================
+    // NAVIGATION & THEME
+    // ==========================================
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('#sidebar .nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === view);
+      });
+
+      const isFeed = ['foryou', 'following', 'live'].includes(view);
+      document.getElementById('view-feed').classList.toggle('hidden', !isFeed);
+      document.getElementById('feedNavArrows').classList.toggle('hidden', !isFeed);
+      document.getElementById('view-explore').classList.toggle('hidden', view !== 'explore');
+      document.getElementById('view-profile').classList.toggle('hidden', view !== 'profile');
+
+      renderCurrentView();
+    }
+
+    function renderCurrentView() {
+      if (['foryou', 'following', 'live'].includes(currentView)) renderFeed();
+      if (currentView === 'explore') renderExplore();
+      if (currentView === 'profile') renderProfile();
+    }
+
+    function resetAndGoForYou() {
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchClearBtn').classList.add('hidden');
+      switchView('foryou');
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle('dark');
+      document.getElementById('themeLabel').textContent = isDark ? 'Tema: Gelap' : 'Tema: Terang';
+      showToast(isDark ? 'Mode Gelap diaktifkan' : 'Mode Terang diaktifkan');
+    }
+
+    function toggleInboxToast() {
+      showToast('3 notifikasi baru: Suka, komentar & pengikut!');
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    // Event Listeners
+    const toggleSidebarBtn = document.getElementById('toggleSidebarBtn');
+    if (toggleSidebarBtn) {
+      toggleSidebarBtn.addEventListener('click', () => {
+        document.getElementById('sidebar')?.classList.toggle('collapsed');
+      });
+    }
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      document.getElementById('searchClearBtn').classList.toggle('hidden', !searchQuery);
+      renderCurrentView();
+    });
+
+    document.getElementById('searchClearBtn').addEventListener('click', () => {
+      searchQuery = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('searchClearBtn').classList.add('hidden');
+      renderCurrentView();
+    });
+
+    // Keyboard Arrows Navigation
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (['foryou', 'following', 'live'].includes(currentView)) {
+        if (e.key === 'ArrowDown') scrollFeed(1);
+        if (e.key === 'ArrowUp') scrollFeed(-1);
+      }
+    });
+
+    // ==========================================
+    // LIVE BERSAMA (10 TAMU, TAP MAGNET, 30 GIFT, EMOTE LUCU)
+    // ==========================================
+    let livePointsBalance = 2500000;
+    let liveViewers = 1240;
+    let liveTapTotal = 0;
+    let selectedPaymentMethod = 'Google Play';
+
+    const guestNamePool = ['@dinalaras', '@rakakopi', '@bimotech', '@nandomalam', '@kikiaroma', '@tiokuliner', '@mayacatat', '@fajarjalan', '@lulumusik', '@gilangkoleksi', '@reretanam', '@vinanonton'];
+    let liveSeats = [
+      { name: 'Host: @andikreator', role: 'HOST', emoji: '👑', muted: false },
+      { name: '@sintaasmr', role: 'TAMU', emoji: '🎧', muted: false }
+    ];
+
+    const liveEmotes = ['😂 Ngakak', '🤣 Bengek', '😜 Wleee', '🤪 Gokil', '🥳 Asik', '😎 Keren', '🤯 Pecah', '👻 Cilukba', '🔥 Gas', '❤️ Cinta'];
+
+    // 30 Item Gift Unik (1 Poin sampai 10.000.000 Poin)
+    const liveGifts = [
+      { id: 1, icon: '🍬', name: 'Permen Senyum', price: 1 },
+      { id: 2, icon: '🌸', name: 'Kelopak Sapa', price: 5 },
+      { id: 3, icon: '☕', name: 'Kopi Subuh', price: 10 },
+      { id: 4, icon: '🍩', name: 'Donat Ceria', price: 25 },
+      { id: 5, icon: '🧋', name: 'Boba Santuy', price: 50 },
+      { id: 6, icon: '🌹', name: 'Mawar Salting', price: 100 },
+      { id: 7, icon: '🎈', name: 'Balon Harapan', price: 150 },
+      { id: 8, icon: '🍕', name: 'Pizza Rame', price: 250 },
+      { id: 9, icon: '🎧', name: 'Headset Beat', price: 500 },
+      { id: 10, icon: '😎', name: 'Kacamata Sultan', price: 750 },
+      { id: 11, icon: '🐱', name: 'Kucing Meow', price: 1000 },
+      { id: 12, icon: '🦄', name: 'Unicorn Pastel', price: 2500 },
+      { id: 13, icon: '🎸', name: 'Gitar Galau', price: 5000 },
+      { id: 14, icon: '🎤', name: 'Mic Emas', price: 7500 },
+      { id: 15, icon: '🎮', name: 'Stik Pro', price: 10000 },
+      { id: 16, icon: '🎂', name: 'Kue Pesta', price: 15000 },
+      { id: 17, icon: '🌈', name: 'Pelangi Hoki', price: 25000 },
+      { id: 18, icon: '🛵', name: 'Vespa Klasik', price: 50000 },
+      { id: 19, icon: '🏆', name: 'Piala Juara', price: 75000 },
+      { id: 20, icon: '💎', name: 'Berlian Biru', price: 100000 },
+      { id: 21, icon: '🚗', name: 'Mobil Sport', price: 250000 },
+      { id: 22, icon: '🛥️', name: 'Yacht Mewah', price: 500000 },
+      { id: 23, icon: '🚁', name: 'Heli Pribadi', price: 750000 },
+      { id: 24, icon: '🏰', name: 'Istana Awan', price: 1000000 },
+      { id: 25, icon: '🚀', name: 'Roket Sultan', price: 1500000 },
+      { id: 26, icon: '🐉', name: 'Naga Biru', price: 2500000 },
+      { id: 27, icon: '🪐', name: 'Planet KlipKita', price: 4000000 },
+      { id: 28, icon: '👑', name: 'Mahkota Kaisar', price: 6000000 },
+      { id: 29, icon: '🌌', name: 'Galaksi Abadi', price: 8000000 },
+      { id: 30, icon: '🦅', name: 'Phiniks Biru Legendaris', price: 10000000 },
+    ];
+
+    function openLiveRoom(videoId) {
+      const v = videos.find(x => x.id === videoId);
+      if (v) {
+        document.getElementById('liveRoomTitle').textContent = `${v.author} • ${v.visualTag}`;
+        liveSeats[0] = { name: `Host: ${v.handle}`, role: 'HOST', emoji: v.visualEmoji || '👑', muted: false };
+      }
+      document.getElementById('liveRoomModal').classList.remove('hidden');
+      renderLiveRoom();
+      appendLiveChat('Sistem', 'Selamat datang di LIVE Bersama! Tap-tap layar untuk menarik pengunjung lain mampir ✨');
+    }
+
+    function closeLiveRoom() {
+      document.getElementById('liveRoomModal').classList.add('hidden');
+    }
+
+    function renderLiveRoom() {
+      document.getElementById('liveViewerCount').textContent = liveViewers.toLocaleString('id-ID');
+      document.getElementById('liveUserPoints').textContent = livePointsBalance.toLocaleString('id-ID');
+      document.getElementById('giftModalBalance').textContent = livePointsBalance.toLocaleString('id-ID');
+      document.getElementById('liveSeatCount').textContent = liveSeats.length;
+
+      const grid = document.getElementById('liveSeatsGrid');
+      const seatCards = [];
+      for (let i = 0; i < 10; i++) {
+        const seat = liveSeats[i];
+        if (seat) {
+          seatCards.push(`
+            <div class="rounded-2xl p-3 bg-white/10 border ${seat.role === 'HOST' ? 'border-amber-400/70' : 'border-white/15'} backdrop-blur-sm flex flex-col items-center justify-center text-center min-h-[104px] relative">
+              <span class="absolute top-1.5 left-1.5 text-[9px] px-1.5 py-0.5 rounded font-bold ${seat.role === 'HOST' ? 'bg-amber-400 text-black' : 'bg-blue-500/40 text-blue-200'}">${seat.role === 'HOST' ? 'HOST' : 'TAMU ' + i}</span>
+              ${seat.role !== 'HOST' ? `<button onclick="removeLiveGuest(${i})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/50 hover:bg-red-500 text-[10px] flex items-center justify-center">✕</button>` : ''}
+              <div class="text-3xl mb-1">${seat.emoji}</div>
+              <p class="text-[11px] font-bold truncate w-full">${seat.name}</p>
+            </div>
+          `);
+        } else {
+          seatCards.push(`
+            <button onclick="inviteGuestToLive()" class="rounded-2xl p-3 border-2 border-dashed border-white/20 hover:border-blue-400 bg-white/5 hover:bg-blue-500/10 flex flex-col items-center justify-center text-center min-h-[104px] transition">
+              <span class="text-xl mb-1 opacity-70">➕</span>
+              <span class="text-[10px] font-semibold text-gray-300">Kursi Kosong #${i + 1}</span>
+            </button>
+          `);
+        }
+      }
+      grid.innerHTML = seatCards.join('');
+
+      document.getElementById('liveEmoteBar').innerHTML = liveEmotes.map(em => `
+        <button type="button" onclick="sendLiveEmote('${em}')" class="px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-[11px] whitespace-nowrap transition">${em}</button>
+      `).join('');
+    }
+
+    function inviteGuestToLive() {
+      if (liveSeats.length >= 10) {
+        showToast('Room LIVE sudah penuh (maksimal 10 pengunjung)!');
+        return;
+      }
+      const nextName = guestNamePool[liveSeats.length % guestNamePool.length];
+      const emojis = ['😄', '😎', '🤩', '🥳', '🎤', '🎮', '☕', '🚀'];
+      liveSeats.push({ name: nextName, role: 'TAMU', emoji: emojis[Math.floor(Math.random() * emojis.length)], muted: false });
+      liveViewers += 15;
+      renderLiveRoom();
+      appendLiveChat('Sistem', `${nextName} bergabung ke kursi LIVE Bersama! 🎉`);
+      showToast(`${nextName} berhasil diundang ke LIVE!`);
+    }
+
+    function removeLiveGuest(index) {
+      const removed = liveSeats.splice(index, 1)[0];
+      if (removed) {
+        renderLiveRoom();
+        appendLiveChat('Sistem', `${removed.name} turun dari kursi LIVE.`);
+      }
+    }
+
+    function handleLiveTap(e) {
+      liveTapTotal += 1;
+      document.getElementById('liveTapCounter').textContent = liveTapTotal;
+      if (liveTapTotal % 3 === 0) {
+        liveViewers += Math.floor(Math.random() * 4) + 1;
+        document.getElementById('liveViewerCount').textContent = liveViewers.toLocaleString('id-ID');
+      }
+      const stage = document.getElementById('liveTapStage');
+      const rect = stage.getBoundingClientRect();
+      const x = e.clientX ? e.clientX - rect.left : rect.width / 2;
+      const y = e.clientY ? e.clientY - rect.top : rect.height / 2;
+      const icon = document.createElement('div');
+      icon.className = 'big-heart-overlay absolute pointer-events-none text-3xl z-20';
+      icon.style.left = `${x}px`;
+      icon.style.top = `${y}px`;
+      icon.textContent = ['❤️', '✨', '🔥', '😂', '🧲'][Math.floor(Math.random() * 5)];
+      stage.appendChild(icon);
+      setTimeout(() => icon.remove(), 750);
+    }
+
+    function appendLiveChat(user, text) {
+      const list = document.getElementById('liveChatList');
+      const el = document.createElement('div');
+      el.className = 'leading-snug';
+      el.innerHTML = `<span class="font-bold text-[#25F4EE]">${user}:</span> <span class="text-white/90">${text}</span>`;
+      list.appendChild(el);
+      list.scrollTop = list.scrollHeight;
+    }
+
+    function sendLiveChat(e) {
+      e.preventDefault();
+      const input = document.getElementById('liveChatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      appendLiveChat('@andikreator', text);
+      input.value = '';
+    }
+
+    function sendLiveEmote(emote) {
+      appendLiveChat('@andikreator', emote);
+    }
+
+    function openGiftModal() {
+      document.getElementById('liveGiftModal').classList.remove('hidden');
+      document.getElementById('giftModalBalance').textContent = livePointsBalance.toLocaleString('id-ID');
+      document.getElementById('liveGiftGrid').innerHTML = liveGifts.map(g => `
+        <button onclick="sendGift(${g.id})" class="p-2.5 rounded-xl bg-white/5 hover:bg-amber-500/20 border border-white/10 hover:border-amber-400 flex flex-col items-center text-center transition">
+          <span class="text-2xl mb-1">${g.icon}</span>
+          <span class="text-[11px] font-bold leading-tight line-clamp-1">${g.name}</span>
+          <span class="text-[10px] font-extrabold text-amber-400 mt-0.5">🪙 ${g.price.toLocaleString('id-ID')}</span>
+        </button>
+      `).join('');
+    }
+
+    function closeGiftModal() {
+      document.getElementById('liveGiftModal').classList.add('hidden');
+    }
+
+    function sendGift(giftId) {
+      const g = liveGifts.find(item => item.id === giftId);
+      if (!g) return;
+      if (livePointsBalance < g.price) {
+        showToast('Poin tidak cukup! Silakan Top Up terlebih dahulu.');
+        openTopUpModal();
+        return;
+      }
+      livePointsBalance -= g.price;
+      renderLiveRoom();
+      closeGiftModal();
+      appendLiveChat('@andikreator', `mengirim ${g.icon} ${g.name} (${g.price.toLocaleString('id-ID')} poin)!`);
+      const banner = document.getElementById('liveGiftBanner');
+      banner.innerHTML = `${g.icon} <span>@andikreator mengirim <b>${g.name}</b>!</span>`;
+      banner.classList.remove('hidden');
+      setTimeout(() => banner.classList.add('hidden'), 2600);
+    }
+
+    function openTopUpModal() {
+      document.getElementById('topUpModal').classList.remove('hidden');
+    }
+
+    function closeTopUpModal() {
+      document.getElementById('topUpModal').classList.add('hidden');
+    }
+
+    function selectPayment(btn, method) {
+      selectedPaymentMethod = method;
+      document.querySelectorAll('.pay-btn').forEach(b => {
+        b.className = 'pay-btn p-2.5 rounded-xl border border-white/10 bg-white/5 hover:bg-white/10';
+      });
+      btn.className = 'pay-btn p-2.5 rounded-xl border border-emerald-500 bg-emerald-500/20 text-emerald-300';
+    }
+
+    function buyPoints(amount) {
+      livePointsBalance += amount;
+      renderLiveRoom();
+      closeTopUpModal();
+      showToast(`Top Up +${amount.toLocaleString('id-ID')} poin via ${selectedPaymentMethod} berhasil! 🎉`);
+    }
+
+    // Initial Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSuggestedAccounts();
+      renderFeed();
+    });
+  </script>
+</body>
+</html>
